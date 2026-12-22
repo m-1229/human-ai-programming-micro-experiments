@@ -13,3 +13,6 @@ experiments/**/work/
 # 操作系统 / 编辑器
 .DS_Store
 Thumbs.db
+
+# 本地工作区/记忆元数据（不纳入课程仓库）
+.workbuddy/
