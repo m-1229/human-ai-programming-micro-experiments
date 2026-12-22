@@ -1,0 +1,438 @@
+# 05 串行重放：单写者 + 范围锁定 + 五道审查门；A 合入，B 因命名/口径冲突与删除已合入功能被拒，C 过期补丁被拒后按当前 main 重做合入
+# 生成时间：2026-12-22 21:30:52 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# ===== 会话 A 取得写入权（active），其余会话 waiting =====
+# 应用会话 A 提案（白名单 4 个文件）。
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+# G1 范围核对：git status 的全部变更必须落在 docs/collaboration/scope-locks/session-a.md 白名单内。
+
+$ node scripts/check-scope.js docs/collaboration/scope-locks/session-a.md
+[scope] 清单: docs/collaboration/scope-locks/session-a.md
+[scope] 允许修改: src/stats.js, src/report.js, tests/stats.test.js, tests/report.test.js
+[scope] 当前变更: src/report.js, src/stats.js, tests/report.test.js, tests/stats.test.js
+[scope] 结果: 通过——全部 4 个变更均在白名单内
+[exit code: 0]
+
+# G2 差异审阅：只新增 longestMinutes（仅有效记录）并在报告追加「最长一次」，未改动既有字段名与口径。
+
+$ git diff --stat
+ src/report.js        | 3 ++-
+ src/stats.js         | 3 +++
+ tests/report.test.js | 4 +++-
+ tests/stats.test.js  | 6 ++++++
+ 4 files changed, 14 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git diff -- src/stats.js src/report.js
+diff --git a/src/report.js b/src/report.js
+index 3c28c58..b70dfa5 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -1,5 +1,6 @@
+ 'use strict';
+ 
++// 会话 A 的提案：报告追加「最长一次 X 分钟」。
+ const fs = require('node:fs');
+ const path = require('node:path');
+ const { summarize } = require('./stats');
+@@ -13,7 +14,7 @@ function loadEntries(filePath = DEFAULT_INPUT) {
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
++  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+diff --git a/src/stats.js b/src/stats.js
+index 12b6ffd..7df7d7f 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -1,5 +1,6 @@
+ 'use strict';
+ 
++// 会话 A 的提案：新增「最长一次专注」字段 longestMinutes（按有效记录取最大值）。
+ const config = require('./config');
+ 
+ function isValid(entry) {
+@@ -18,12 +19,14 @@ function summarize(entries) {
+     const tag = entry.tag || config.defaultTag;
+     byTag[tag] = (byTag[tag] || 0) + entry.minutes;
+   }
++  const longestMinutes = valid.reduce((max, entry) => Math.max(max, entry.minutes), 0);
+   return {
+     sessions: valid.length,
+     excludedSessions: entries.length - valid.length,
+     totalMinutes,
+     averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
+     byTag,
++    longestMinutes,
+   };
+ }
+ 
+[exit code: 0]
+
+# G3 全量测试 + G4 静默输出核对。
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.8596ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值与最长一次 (0.5453ms)
+✔ run：写出 summary.json 并返回契约字段 (4.1275ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5661ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1561ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.0845ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5414ms)
+✔ summarize：最长一次 focus 为 60 分钟（只在有效记录中取最大值） (0.0992ms)
+✔ summarize：空输入不除零 (0.0706ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.5404
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。 最长一次 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git diff --check
+[exit code: 0]
+
+# G5 原子提交（只 add 白名单内文件）。
+
+$ git add -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git commit -m "feat(stats): add longestMinutes and show it in report"
+[main 78ca012] feat(stats): add longestMinutes and show it in report
+ 4 files changed, 14 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+78ca012 2026-12-22 21:30:54 +0800 Project Maintainer <maintainer@example.local> feat(stats): add longestMinutes and show it in report
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ git add -- docs/collaboration/review-log.md
+[exit code: 0]
+
+$ git commit -m "docs(review): record session-a approval"
+[main 0639958] docs(review): record session-a approval
+ 1 file changed, 7 insertions(+)
+[exit code: 0]
+
+# ===== 会话 B 取得写入权（active）：先通过 G1，但 G2/G4 发现它删除了已合入的 longestMinutes 与对应测试，并引入冲突命名 maxMinutes / skippedSessions =====
+# 会话 B 的提案是在旧基线上生成的（整份文件覆盖）。
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ node scripts/check-scope.js docs/collaboration/scope-locks/session-b.md
+[scope] 清单: docs/collaboration/scope-locks/session-b.md
+[scope] 允许修改: src/stats.js, src/report.js, tests/stats.test.js, tests/report.test.js
+[scope] 当前变更: src/report.js, src/stats.js, tests/report.test.js, tests/stats.test.js
+[scope] 结果: 通过——全部 4 个变更均在白名单内
+[exit code: 0]
+
+# 注意：B 自带的测试覆盖了 A 的测试，所以 npm test 呈现「假绿」——这正是必须做 G2 差异审阅的原因。
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.9906ms)
+✔ renderSummary：输出包含有效条数、剔除条数、总分钟数、平均值与单次最高 (0.6302ms)
+✔ run：写出 summary.json 并返回契约字段 (5.2348ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5705ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、skippedSessions 为 2 (0.2074ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.0737ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5181ms)
+✔ summarize：maxMinutes 对全部原始记录取最大值（含无效记录） (0.1535ms)
+✔ summarize：空输入不除零 (0.0766ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.0339
+[exit code: 0]
+
+$ git diff --stat
+ src/report.js        |  4 ++--
+ src/stats.js         | 15 +++++++++++----
+ tests/report.test.js |  7 ++++---
+ tests/stats.test.js  | 14 +++++++-------
+ 4 files changed, 24 insertions(+), 16 deletions(-)
+[exit code: 0]
+
+# G2 发现：相对当前 HEAD，已合入的 longestMinutes 与「最长一次」输出被删除；字段命名（maxMinutes vs longestMinutes）与口径（全部原始记录 vs 仅有效记录）均与 main 冲突。
+
+$ git diff HEAD -- src/stats.js src/report.js | grep -nE '^-.*(longestMinutes|最长一次)' | head -n 12
+8:-// 会话 A 的提案：报告追加「最长一次 X 分钟」。
+17:-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
+29:-// 会话 A 的提案：新增「最长一次专注」字段 longestMinutes（按有效记录取最大值）。
+53:-  const longestMinutes = valid.reduce((max, entry) => Math.max(max, entry.minutes), 0);
+61:-    longestMinutes,
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，剔除 2 条，总计 265 分钟，平均 33.1 分钟/条，单次最高 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+# 审查结论：拒绝合入。按 R6 恢复工作区到 main 最新验证提交；原提案保留在 ai/session-b 分支并打归档标签。
+
+$ git restore --worktree -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ git tag -a "archive/session-b-rejected" ai/session-b -m "Rejected concurrent proposal from session-b: naming/semantic conflict with merged longestMinutes and deletes existing tests"
+[exit code: 0]
+
+$ git tag -n
+archive/session-b-rejected Rejected concurrent proposal from session-b: naming/semantic conflict with merged longestMinutes and deletes existing tests
+[exit code: 0]
+
+$ git add -- docs/collaboration/review-log.md
+[exit code: 0]
+
+$ git commit -m "docs(review): record session-b rejection"
+[main 0ea8c53] docs(review): record session-b rejection
+ 1 file changed, 7 insertions(+)
+[exit code: 0]
+
+# ===== 会话 C 取得写入权（active）：其提案基于旧基线，包含 totalMinutes→total 改名。应用后先过 G1，但同样删除 A 已合入功能；按 R5 判定过期补丁不得直接合入，要求在当前 main 上重新生成。
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ node scripts/check-scope.js docs/collaboration/scope-locks/session-c.md
+[scope] 清单: docs/collaboration/scope-locks/session-c.md
+[scope] 允许修改: src/stats.js, src/report.js, tests/stats.test.js, tests/report.test.js
+[scope] 当前变更: src/report.js, src/stats.js, tests/report.test.js, tests/stats.test.js
+[scope] 结果: 通过——全部 4 个变更均在白名单内
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.919ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5124ms)
+✔ run：写出 summary.json 并返回契约字段 (4.6152ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5833ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1478ms)
+✔ summarize：总分钟数 total 为 265，平均 33.1 (0.1232ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.486ms)
+✔ summarize：空输入不除零 (0.1407ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.3822
+[exit code: 0]
+
+$ git diff HEAD -- src/stats.js src/report.js | grep -nE '^-.*(longestMinutes|最长一次)' | head -n 12
+8:-// 会话 A 的提案：报告追加「最长一次 X 分钟」。
+17:-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
+29:-// 会话 A 的提案：新增「最长一次专注」字段 longestMinutes（按有效记录取最大值）。
+45:-  const longestMinutes = valid.reduce((max, entry) => Math.max(max, entry.minutes), 0);
+54:-    longestMinutes,
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+# 审查结论：拒绝旧基线补丁，恢复工作区；按 R5 在当前 main（含 longestMinutes）上重新生成提案并重放同一范围清单。
+
+$ git restore --worktree -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ git add -- docs/collaboration/review-log.md
+[exit code: 0]
+
+$ git commit -m "docs(review): record session-c old-baseline patch rejection"
+[main c455758] docs(review): record session-c old-baseline patch rejection
+ 1 file changed, 7 insertions(+)
+[exit code: 0]
+
+# ===== 会话 C 在当前 main 上重做：把 totalMinutes 改名为 total，同时保留 longestMinutes =====
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ node scripts/check-scope.js docs/collaboration/scope-locks/session-c.md
+[scope] 清单: docs/collaboration/scope-locks/session-c.md
+[scope] 允许修改: src/stats.js, src/report.js, tests/stats.test.js, tests/report.test.js
+[scope] 当前变更: src/report.js, src/stats.js, tests/report.test.js, tests/stats.test.js
+[scope] 结果: 通过——全部 4 个变更均在白名单内
+[exit code: 0]
+
+$ git diff --stat
+ src/report.js        | 4 ++--
+ src/stats.js         | 9 +++++----
+ tests/report.test.js | 2 +-
+ tests/stats.test.js  | 8 ++++----
+ 4 files changed, 12 insertions(+), 11 deletions(-)
+[exit code: 0]
+
+$ git diff -- src/stats.js src/report.js
+diff --git a/src/report.js b/src/report.js
+index b70dfa5..713262d 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ 
+-// 会话 A 的提案：报告追加「最长一次 X 分钟」。
++// 会话 C 在最新 main 上重新生成的提案：报告使用 total 并保留会话 A 的「最长一次」。
+ const fs = require('node:fs');
+ const path = require('node:path');
+ const { summarize } = require('./stats');
+@@ -14,7 +14,7 @@ function loadEntries(filePath = DEFAULT_INPUT) {
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
++  return `有效记录 ${summary.sessions} 条，总计 ${summary.total} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+diff --git a/src/stats.js b/src/stats.js
+index 7df7d7f..a653995 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+-// 会话 A 的提案：新增「最长一次专注」字段 longestMinutes（按有效记录取最大值）。
++// 会话 C 在当前 main（已合入会话 A 的 longestMinutes）上重新生成的提案：
++// 把 totalMinutes 重命名为 total，同时保留已合入的 longestMinutes。
+ const config = require('./config');
+ 
+ function isValid(entry) {
+@@ -13,7 +14,7 @@ function roundToOne(value) {
+ 
+ function summarize(entries) {
+   const valid = entries.filter(isValid);
+-  const totalMinutes = valid.reduce((sum, entry) => sum + entry.minutes, 0);
++  const total = valid.reduce((sum, entry) => sum + entry.minutes, 0);
+   const byTag = {};
+   for (const entry of valid) {
+     const tag = entry.tag || config.defaultTag;
+@@ -23,8 +24,8 @@ function summarize(entries) {
+   return {
+     sessions: valid.length,
+     excludedSessions: entries.length - valid.length,
+-    totalMinutes,
+-    averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
++    total,
++    averageMinutes: valid.length === 0 ? 0 : roundToOne(total / valid.length),
+     byTag,
+     longestMinutes,
+   };
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (1.0721ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值与最长一次 (0.5863ms)
+✔ run：写出 summary.json 并返回契约字段 (4.1268ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5586ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1642ms)
+✔ summarize：总分钟数 total 为 265，平均 33.1 (0.0793ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5345ms)
+✔ summarize：保留 longestMinutes（有效记录最大 60，仅无效记录时为 0） (0.0939ms)
+✔ summarize：空输入不除零 (0.1226ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.3221
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。 最长一次 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git diff --check
+[exit code: 0]
+
+$ git add -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git commit -m "refactor(stats): rename totalMinutes to total (rebased on main)"
+[main 62d31ea] refactor(stats): rename totalMinutes to total (rebased on main)
+ 4 files changed, 12 insertions(+), 11 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+62d31ea 2026-12-22 21:31:02 +0800 Project Maintainer <maintainer@example.local> refactor(stats): rename totalMinutes to total (rebased on main)
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ git add -- docs/collaboration/review-log.md
+[exit code: 0]
+
+$ git commit -m "docs(review): record session-c rebased approval"
+[main 196677e] docs(review): record session-c rebased approval
+ 1 file changed, 7 insertions(+)
+[exit code: 0]
+

@@ -1,0 +1,84 @@
+# 04 事故处置与纪律：git restore --worktree 恢复基线；提交《单工作区串行审查与范围锁定规范》、三份范围锁定清单与范围检查脚本
+# 生成时间：2026-12-22 21:30:49 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 按 R6 处置：先留证（见 03 日志），再用 git restore --worktree 精确恢复四个被污染文件，不使用 reset --hard，也不抛弃会话分支（提案仍保留在 ai/session-* 分支上）。
+
+$ git restore --worktree -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.9252ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5095ms)
+✔ run：写出 summary.json 并返回契约字段 (4.4077ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5305ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1675ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1805ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5815ms)
+✔ summarize：空输入不除零 (0.15ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.621
+[exit code: 0]
+
+# 规范文档结构（节选标题）与三份范围锁定清单：
+
+$ grep -n '^#' docs/collaboration/serial-review-and-scope-lock.md | head -n 26
+1:# 单工作区串行审查与范围锁定规范
+7:## 1. 背景：一次真实的并发污染
+17:## 2. 核心纪律（六条）
+19:### R1 单写者：同一工作区同一时刻只允许一个 AI 会话写入
+25:### R2 范围锁定：先登记白名单，再改代码
+34:### R3 串行审查门：每个会话结束必须依次通过五道门
+46:### R4 命名与口径以 `main` 为准，新会话不得「顺手改名」
+51:### R5 过期补丁必须重放，不得整文件覆盖
+56:### R6 事故处置：先冻结，再恢复，再串行重放
+65:## 3. 标准操作流程（SOP）
+81:## 4. 会话交接卡模板
+84:### 会话 <id> 交接卡
+93:## 5. 本仓库的落地方式
+[exit code: 0]
+
+# 规范与检查脚本作为独立文档提交（先立规矩，再开始串行重放）。
+
+$ git add -- docs/collaboration scripts/check-scope.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ docs/collaboration/review-log.md                   |  8 ++
+ docs/collaboration/scope-locks/session-a.md        | 35 ++++++++
+ docs/collaboration/scope-locks/session-b.md        | 33 ++++++++
+ docs/collaboration/scope-locks/session-c.md        | 33 ++++++++
+ docs/collaboration/serial-review-and-scope-lock.md | 99 ++++++++++++++++++++++
+ scripts/check-scope.js                             | 62 ++++++++++++++
+ 6 files changed, 270 insertions(+)
+[exit code: 0]
+
+$ git commit -m "docs: add serial review and scope-lock discipline after concurrent pollution incident"
+[main cc7ab8a] docs: add serial review and scope-lock discipline after concurrent pollution incident
+ 6 files changed, 270 insertions(+)
+ create mode 100644 docs/collaboration/review-log.md
+ create mode 100644 docs/collaboration/scope-locks/session-a.md
+ create mode 100644 docs/collaboration/scope-locks/session-b.md
+ create mode 100644 docs/collaboration/scope-locks/session-c.md
+ create mode 100644 docs/collaboration/serial-review-and-scope-lock.md
+ create mode 100644 scripts/check-scope.js
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+cc7ab8a 2026-12-22 21:30:52 +0800 Project Maintainer <maintainer@example.local> docs: add serial review and scope-lock discipline after concurrent pollution incident
+[exit code: 0]
+

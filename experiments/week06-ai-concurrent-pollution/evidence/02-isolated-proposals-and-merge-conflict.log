@@ -1,0 +1,267 @@
+# 02 三个独立 AI 会话的提案：各自在隔离分支上测试全绿，但命名与口径互相矛盾；合并 A 与 B 真实冲突
+# 生成时间：2026-12-22 21:30:27 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 三位「AI 会话」同时领到任务：A 增加 longestMinutes（仅有效记录取最大值）；B 增加 maxMinutes（全部原始记录取最大值）并把 excludedSessions 改名 skippedSessions；C 把 totalMinutes 改名为 total。
+
+# 先让每个会话在隔离分支上单独产出并自测——单独看都是绿的：
+
+$ git switch -c ai/session-a
+Switched to a new branch 'ai/session-a'
+[exit code: 0]
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.966ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值与最长一次 (0.5608ms)
+✔ run：写出 summary.json 并返回契约字段 (4.9284ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5732ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1536ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.0841ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.6103ms)
+✔ summarize：最长一次 focus 为 60 分钟（只在有效记录中取最大值） (0.1002ms)
+✔ summarize：空输入不除零 (0.0739ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.1394
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。 最长一次 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git add -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git commit -m "proposal(session-a): add longestMinutes computed over valid records"
+[ai/session-a cffe85b] proposal(session-a): add longestMinutes computed over valid records
+ 4 files changed, 14 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+cffe85b proposal(session-a): add longestMinutes computed over valid records
+[exit code: 0]
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+
+$ git switch -c ai/session-b
+Switched to a new branch 'ai/session-b'
+[exit code: 0]
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.8335ms)
+✔ renderSummary：输出包含有效条数、剔除条数、总分钟数、平均值与单次最高 (0.5491ms)
+✔ run：写出 summary.json 并返回契约字段 (4.4089ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6037ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、skippedSessions 为 2 (0.1603ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.0751ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4937ms)
+✔ summarize：maxMinutes 对全部原始记录取最大值（含无效记录） (0.2535ms)
+✔ summarize：空输入不除零 (0.0846ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.7799
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，剔除 2 条，总计 265 分钟，平均 33.1 分钟/条，单次最高 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git add -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git commit -m "proposal(session-b): add maxMinutes over raw records and rename excludedSessions"
+[ai/session-b 4be45ba] proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+ 4 files changed, 26 insertions(+), 6 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+4be45ba proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+[exit code: 0]
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+
+$ git switch -c ai/session-c
+Switched to a new branch 'ai/session-c'
+[exit code: 0]
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+ M tests/report.test.js
+ M tests/stats.test.js
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.85ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5163ms)
+✔ run：写出 summary.json 并返回契约字段 (4.1781ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4983ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1436ms)
+✔ summarize：总分钟数 total 为 265，平均 33.1 (0.1249ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4961ms)
+✔ summarize：空输入不除零 (0.1408ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.407
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git add -- src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git commit -m "proposal(session-c): rename totalMinutes to total"
+[ai/session-c ff149be] proposal(session-c): rename totalMinutes to total
+ 4 files changed, 10 insertions(+), 8 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+ff149be proposal(session-c): rename totalMinutes to total
+[exit code: 0]
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* ff149be (ai/session-c) proposal(session-c): rename totalMinutes to total
+| * 4be45ba (ai/session-b) proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+|/  
+| * cffe85b (ai/session-a) proposal(session-a): add longestMinutes computed over valid records
+|/  
+* 17c6e7f (HEAD -> main) chore: seed focus-log-calc baseline for multi-session experiment
+[exit code: 0]
+
+$ git branch -v
+  ai/session-a cffe85b proposal(session-a): add longestMinutes computed over valid records
+  ai/session-b 4be45ba proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+  ai/session-c ff149be proposal(session-c): rename totalMinutes to total
+* main         17c6e7f chore: seed focus-log-calc baseline for multi-session experiment
+[exit code: 0]
+
+# 将两个互相矛盾的提案 ai/session-a 与 ai/session-b 做普通合并：同一批文件同一批位置被改成不同语义，真实冲突（CONFLICT (content)）。
+
+$ git switch ai/session-a
+Switched to branch 'ai/session-a'
+[exit code: 0]
+
+$ git merge --no-commit --no-ff ai/session-b
+Auto-merging src/report.js
+CONFLICT (content): Merge conflict in src/report.js
+Auto-merging src/stats.js
+CONFLICT (content): Merge conflict in src/stats.js
+Auto-merging tests/report.test.js
+CONFLICT (content): Merge conflict in tests/report.test.js
+Auto-merging tests/stats.test.js
+CONFLICT (content): Merge conflict in tests/stats.test.js
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code: 1]
+
+$ git status --short
+UU src/report.js
+UU src/stats.js
+UU tests/report.test.js
+UU tests/stats.test.js
+[exit code: 0]
+
+$ grep -n -A 7 '^<<<<<<<' src/stats.js | head -n 22
+3:<<<<<<< HEAD
+4-// 会话 A 的提案：新增「最长一次专注」字段 longestMinutes（按有效记录取最大值）。
+5-=======
+6-// 会话 B 的提案：新增 maxMinutes（对全部原始记录取最大值，不剔除无效记录），
+7-// 并顺手把 excludedSessions 重命名为 skippedSessions。
+8->>>>>>> ai/session-b
+9-const config = require('./config');
+10-
+--
+41:<<<<<<< HEAD
+42-    longestMinutes,
+43-=======
+44-    maxMinutes: maxOf(entries),
+45->>>>>>> ai/session-b
+46-  };
+47-}
+48-
+[exit code: 0]
+
+$ grep -n -A 7 '^<<<<<<<' src/report.js | head -n 18
+3:<<<<<<< HEAD
+4-// 会话 A 的提案：报告追加「最长一次 X 分钟」。
+5-=======
+6-// 会话 B 的提案：报告使用 skippedSessions 并追加「单次最高 X 分钟」。
+7->>>>>>> ai/session-b
+8-const fs = require('node:fs');
+9-const path = require('node:path');
+10-const { summarize } = require('./stats');
+--
+21:<<<<<<< HEAD
+22-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。 最长一次 ${summary.longestMinutes} 分钟。`;
+23-=======
+24-  return `有效记录 ${summary.sessions} 条，剔除 ${summary.skippedSessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条，单次最高 ${summary.maxMinutes} 分钟。`;
+25->>>>>>> ai/session-b
+26-}
+27-
+28-function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+[exit code: 0]
+
+$ git merge --abort
+[exit code: 0]
+
+$ git status --short --branch
+## ai/session-a
+[exit code: 0]
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+

@@ -1,0 +1,93 @@
+# 01 基线：focus-log-calc 单模块项目，既有 8 条测试全绿
+# 生成时间：2026-12-22 21:30:24 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 基线演示仓库 focus-log-calc：stats.js 负责 summarize，report.js 负责读取数据、打印汇总并写 out/summary.json；数据 10 条（8 条有效、2 条被剔除）。
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week06-ai-concurrent-pollution/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name "Project Maintainer"
+[exit code: 0]
+
+$ git config user.email "maintainer@example.local"
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+$ git status --short
+?? .gitignore
+?? README.md
+?? data/
+?? package.json
+?? src/
+?? tests/
+[exit code: 0]
+
+$ git add -- .gitignore README.md package.json data/focus-log.json src/config.js src/stats.js src/report.js tests/stats.test.js tests/report.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ .gitignore           |  1 +
+ README.md            | 13 +++++++++++++
+ data/focus-log.json  | 12 ++++++++++++
+ package.json         | 11 +++++++++++
+ src/config.js        |  7 +++++++
+ src/report.js        | 32 ++++++++++++++++++++++++++++++++
+ src/stats.js         | 30 ++++++++++++++++++++++++++++++
+ tests/report.test.js | 28 ++++++++++++++++++++++++++++
+ tests/stats.test.js  | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 178 insertions(+)
+[exit code: 0]
+
+$ git commit -m "chore: seed focus-log-calc baseline for multi-session experiment"
+[main (root-commit) 17c6e7f] chore: seed focus-log-calc baseline for multi-session experiment
+ 9 files changed, 178 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 data/focus-log.json
+ create mode 100644 package.json
+ create mode 100644 src/config.js
+ create mode 100644 src/report.js
+ create mode 100644 src/stats.js
+ create mode 100644 tests/report.test.js
+ create mode 100644 tests/stats.test.js
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+17c6e7f 2026-12-22 21:30:26 +0800 Project Maintainer <maintainer@example.local> chore: seed focus-log-calc baseline for multi-session experiment
+[exit code: 0]
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (1.0286ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4985ms)
+✔ run：写出 summary.json 并返回契约字段 (4.0457ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4998ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1451ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1256ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4997ms)
+✔ summarize：空输入不除零 (0.2094ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.879
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+

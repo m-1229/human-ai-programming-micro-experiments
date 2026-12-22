@@ -1,0 +1,82 @@
+# 06 最终核验：main 测试全绿、报告输出正确、历史清晰、工作区干净、规范与审查记录已入库
+# 生成时间：2026-12-22 21:31:03 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ loadEntries：读取 10 条源数据 (0.8072ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值与最长一次 (0.5195ms)
+✔ run：写出 summary.json 并返回契约字段 (4.6222ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5458ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1648ms)
+✔ summarize：总分钟数 total 为 265，平均 33.1 (0.0796ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5311ms)
+✔ summarize：保留 longestMinutes（有效记录最大 60，仅无效记录时为 0） (0.0977ms)
+✔ summarize：空输入不除零 (0.0709ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.4708
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。 最长一次 60 分钟。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* 196677e (HEAD -> main) docs(review): record session-c rebased approval
+* 62d31ea refactor(stats): rename totalMinutes to total (rebased on main)
+* c455758 docs(review): record session-c old-baseline patch rejection
+* 0ea8c53 docs(review): record session-b rejection
+* 0639958 docs(review): record session-a approval
+* 78ca012 feat(stats): add longestMinutes and show it in report
+* cc7ab8a docs: add serial review and scope-lock discipline after concurrent pollution incident
+| * ff149be (ai/session-c) proposal(session-c): rename totalMinutes to total
+|/  
+| * 4be45ba (tag: archive/session-b-rejected, ai/session-b) proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+|/  
+| * cffe85b (ai/session-a) proposal(session-a): add longestMinutes computed over valid records
+|/  
+* 17c6e7f chore: seed focus-log-calc baseline for multi-session experiment
+[exit code: 0]
+
+$ git branch -v
+  ai/session-a cffe85b proposal(session-a): add longestMinutes computed over valid records
+  ai/session-b 4be45ba proposal(session-b): add maxMinutes over raw records and rename excludedSessions
+  ai/session-c ff149be proposal(session-c): rename totalMinutes to total
+* main         196677e docs(review): record session-c rebased approval
+[exit code: 0]
+
+$ git tag -n
+archive/session-b-rejected Rejected concurrent proposal from session-b: naming/semantic conflict with merged longestMinutes and deletes existing tests
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+# 纪律文件与审查记录已随仓库提交：
+
+$ ls docs/collaboration docs/collaboration/scope-locks scripts
+docs/collaboration:
+review-log.md
+scope-locks
+serial-review-and-scope-lock.md
+
+docs/collaboration/scope-locks:
+session-a.md
+session-b.md
+session-c.md
+
+scripts:
+check-scope.js
+[exit code: 0]
+
