@@ -1,0 +1,11 @@
+{
+  "name": "focus-log-calc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "课程微实验演示用的小型专注日志统计工具（零第三方依赖）",
+  "main": "src/report.js",
+  "scripts": {
+    "start": "node src/report.js",
+    "test": "node --test --test-reporter=spec"
+  }
+}
