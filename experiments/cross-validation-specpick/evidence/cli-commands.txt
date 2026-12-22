@@ -1,0 +1,12 @@
+$ python3 --version
+Python 3.12.3
+$ python3 -m specpick check examples/kitchen-rack
+OK examples/kitchen-rack: 5 个候选，2 条硬约束，格式自洽
+check exit=0
+$ python3 -m specpick decide examples/kitchen-rack
+已写入 examples/kitchen-rack/report.md
+裁决：折叠不锈钢窄款（表现得分 83.3，数据完整度 100%）｜淘汰 2 个｜敏感性 稳健
+decide exit=0
+$ python3 -m unittest discover -s tests
+Ran 112 tests in 0.282s
+OK
