@@ -1,0 +1,216 @@
+# 01 基线：需求文档 + 预注册评审标准 + 共用基准/清晰度/评分脚本先提交到 main（尚无任何实现）
+# 生成时间：2026-12-22 21:08:04 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 基线从模板复制：演示项目 focus-log-calc 已有统计与报告代码；本轮新增需求文档、预注册评审标准、共用基准/清晰度/评分脚本，以及先行的契约测试 tests/rank.contract.test.js；此时还没有 src/rank.js。
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week04-plan-review/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name "Seed Maintainer"
+[exit code: 0]
+
+$ git config user.email "seed@example.local"
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+$ git status --short
+?? .gitignore
+?? README.md
+?? data/
+?? docs/
+?? package.json
+?? scripts/
+?? src/
+?? tests/
+[exit code: 0]
+
+# 只运行既有功能的回归测试，确认基线功能正常（8/8 通过）。
+
+$ node --test --test-reporter=spec tests/stats.test.js tests/report.test.js
+✔ loadEntries：读取 10 条源数据 (0.8317ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4622ms)
+✔ run：写出 summary.json 并返回契约字段 (4.0714ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5095ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1644ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1199ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.7455ms)
+✔ summarize：空输入不除零 (0.1992ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.7512
+[exit code: 0]
+
+# 先行契约测试在基线上真实失败（缺少 src/rank.js），证明契约与标准先于实现存在（红基线）。
+
+$ node --test --test-reporter=spec tests/rank.contract.test.js
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '../src/rank'
+Require stack:
+- D:\human-ai-programming-micro-experiments\experiments\week04-plan-review\work\demo-repo\tests\rank.contract.test.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week04-plan-review\work\demo-repo\tests\rank.contract.test.js:8:21)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'D:\\human-ai-programming-micro-experiments\\experiments\\week04-plan-review\\work\\demo-repo\\tests\\rank.contract.test.js'
+  ]
+}
+
+Node.js v22.23.4
+✖ tests\rank.contract.test.js (60.5958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.6011
+
+✖ failing tests:
+
+test at tests\rank.contract.test.js:1:1
+✖ tests\rank.contract.test.js (60.5958ms)
+  'test failed'
+[exit code: 1]
+
+# 预注册评审标准关键内容（权重、性能协议、清晰度分档、落选处置）在提交前已写入文件：
+
+$ sed -n '1,24p' docs/reviews/plan-review-criteria.md
+# 标签排行接口方案评审标准（预注册）
+
+- **状态**：在创建任何实现分支、运行任何性能测量之前确定，并提交到 `main`。
+- **适用需求**：[`docs/requirements/top-tags.md`](../requirements/top-tags.md)
+- **候选方案**：
+  - `feature/plan-a`：**清晰优先**——先汇总全部标签，再整体排序、截取前 `limit` 名。
+  - `feature/plan-b`：**性能优先**——先汇总全部标签，再用有界有序数组只维护前 `limit` 名，避免对全部标签排序。
+- **评审日期**：2026-12-22
+- **规则冻结**：本文件提交后，在本次评审结束前不得修改评分项、阈值或权重；如测量后发现指标设计缺陷，只能在实验记录的「反思」中说明，不得回头改标准。
+
+## 1. 硬门槛（任一不满足即淘汰，不进入打分）
+
+| 编号 | 门槛 | 验证方式 |
+| --- | --- | --- |
+| G1 | 行为正确：契约测试全部通过 | `node --test --test-reporter=spec` 全部通过 |
+| G2 | 无回归：既有统计与报告测试全部通过 | 同上（`tests/stats.test.js`、`tests/report.test.js`） |
+| G3 | 两方案结果一致：同一数据集排行结果校验和相同 | `scripts/bench-rank.js` 输出 `checksum` 相同 |
+| G4 | 零第三方依赖，未修改基线契约测试与公共契约 | `package.json` 无新增依赖；分支 diff 只新增 `src/rank.js` |
+| G5 | 纯函数：不修改入参 | 契约测试断言 + 评审代码核对 |
+
+## 2. 性能测量协议
+
+- **测量脚本**：`scripts/bench-rank.js`（两侧分支共用同一份，位于基线提交中）。
+- **主评分负载（stress）**：确定性伪随机生成 200,000 条记录、60,000 个标签、`limit = 5`，固定种子 `20261222`；覆盖大量标签下「聚合 + 取前 K」的可扩展性差异。
+[exit code: 0]
+
+$ git add -- .gitignore README.md package.json data/focus-log.json src/config.js src/stats.js src/report.js tests/stats.test.js tests/report.test.js tests/rank.contract.test.js docs/requirements/top-tags.md docs/reviews/plan-review-criteria.md scripts/bench-rank.js scripts/clarity-metrics.js scripts/review-score.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ .gitignore                           |   1 +
+ README.md                            |  37 +++++++++
+ data/focus-log.json                  |  12 +++
+ docs/requirements/top-tags.md        |  43 ++++++++++
+ docs/reviews/plan-review-criteria.md |  65 +++++++++++++++
+ package.json                         |  11 +++
+ scripts/bench-rank.js                | 150 +++++++++++++++++++++++++++++++++++
+ scripts/clarity-metrics.js           | 136 +++++++++++++++++++++++++++++++
+ scripts/review-score.js              | 142 +++++++++++++++++++++++++++++++++
+ src/config.js                        |   7 ++
+ src/report.js                        |  32 ++++++++
+ src/stats.js                         |  30 +++++++
+ tests/rank.contract.test.js          | 120 ++++++++++++++++++++++++++++
+ tests/report.test.js                 |  28 +++++++
+ tests/stats.test.js                  |  44 ++++++++++
+ 15 files changed, 858 insertions(+)
+[exit code: 0]
+
+$ git commit -m "chore: seed top-tags requirement and pre-registered review criteria"
+[main (root-commit) cefd80b] chore: seed top-tags requirement and pre-registered review criteria
+ 15 files changed, 858 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 data/focus-log.json
+ create mode 100644 docs/requirements/top-tags.md
+ create mode 100644 docs/reviews/plan-review-criteria.md
+ create mode 100644 package.json
+ create mode 100644 scripts/bench-rank.js
+ create mode 100644 scripts/clarity-metrics.js
+ create mode 100644 scripts/review-score.js
+ create mode 100644 src/config.js
+ create mode 100644 src/report.js
+ create mode 100644 src/stats.js
+ create mode 100644 tests/rank.contract.test.js
+ create mode 100644 tests/report.test.js
+ create mode 100644 tests/stats.test.js
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+cefd80b 2026-12-22 21:08:06 +0800 Seed Maintainer <seed@example.local> chore: seed top-tags requirement and pre-registered review criteria
+[exit code: 0]
+
+$ git show --stat --oneline --format=short HEAD | head -n 25
+commit cefd80b
+Author: Seed Maintainer <seed@example.local>
+
+    chore: seed top-tags requirement and pre-registered review criteria
+
+ .gitignore                           |   1 +
+ README.md                            |  37 +++++++++
+ data/focus-log.json                  |  12 +++
+ docs/requirements/top-tags.md        |  43 ++++++++++
+ docs/reviews/plan-review-criteria.md |  65 +++++++++++++++
+ package.json                         |  11 +++
+ scripts/bench-rank.js                | 150 +++++++++++++++++++++++++++++++++++
+ scripts/clarity-metrics.js           | 136 +++++++++++++++++++++++++++++++
+ scripts/review-score.js              | 142 +++++++++++++++++++++++++++++++++
+ src/config.js                        |   7 ++
+ src/report.js                        |  32 ++++++++
+ src/stats.js                         |  30 +++++++
+ tests/rank.contract.test.js          | 120 ++++++++++++++++++++++++++++
+ tests/report.test.js                 |  28 +++++++
+ tests/stats.test.js                  |  44 ++++++++++
+ 15 files changed, 858 insertions(+)
+[exit code: 0]
+
+$ git init --bare -b main shared.git
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week04-plan-review/work/shared.git/
+[exit code: 0]
+
+$ git remote add origin ../shared.git
+[exit code: 0]
+
+$ git push -u origin main
+To ../shared.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+[exit code: 0]
+
+$ git --git-dir=shared.git log --oneline --decorate main
+cefd80b (HEAD -> main) chore: seed top-tags requirement and pre-registered review criteria
+[exit code: 0]
+
+# 基线提交 cefd80b 已推送；自此评审标准冻结，下面才创建两条实现分支。
+

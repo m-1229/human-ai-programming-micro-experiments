@@ -1,0 +1,79 @@
+# 04 测量 feature/plan-a：清晰度指标（词法统计）+ 性能基准（stress 主评分 / typical 参考）
+# 生成时间：2026-12-22 21:08:12 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch feature/plan-a
+Switched to branch 'feature/plan-a'
+Your branch is up to date with 'origin/feature/plan-a'.
+[exit code: 0]
+
+$ git rev-parse HEAD
+4dfdc9a557a5815f8f1b6cb802b46c2123fc2565
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ 契约：样例数据默认返回前 3 名 (1.0755ms)
+✔ 契约：limit 截断，小数向下取整，超过种类数返回全部 (0.2562ms)
+✔ 契约：limit 非正数或非有限数返回空数组 (0.1165ms)
+✔ 契约：无效记录被剔除，缺省标签归入未分类 (0.1131ms)
+✔ 契约：同分按标签码点升序，limit 变化时顺序稳定 (0.1084ms)
+✔ 契约：不修改入参，返回项只含 tag 与 minutes (0.1337ms)
+✔ 契约：空输入返回空数组 (0.1078ms)
+✔ 契约：确定性随机数据上与参考实现完全一致 (1.5001ms)
+✔ loadEntries：读取 10 条源数据 (0.8348ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.6416ms)
+✔ run：写出 summary.json 并返回契约字段 (3.9859ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5328ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1537ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1126ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4896ms)
+✔ summarize：空输入不除零 (0.1441ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.881
+[exit code: 0]
+
+# 清晰度指标（仅统计 src/rank.js，结果写入 JSON 供 review-score.js 计算）：
+
+$ node scripts/clarity-metrics.js src/rank.js --out ../measurements/plan-a-clarity.json
+file: rank.js
+totalLines: 33
+sloc: 26
+commentLines: 2
+blankLines: 5
+functionCount: 3 (compareRank, normalizeLimit, topTags)
+exportedNames: topTags
+decisionPoints: 8
+maxIndentLevel: 2
+已写入 ../measurements/plan-a-clarity.json
+[exit code: 0]
+
+# 主评分负载 stress：200,000 条记录 / 60,000 个标签 / limit=5，预热 3 次，计时 15 次，共 3 轮。
+
+$ node scripts/bench-rank.js --profile stress --label plan-a --out ../measurements/plan-a-bench.json
+# profile=stress label=plan-a entries=200000 tags=60000 limit=5 warmup=3 iterations=15 rounds=3
+# checksum=c8149aa6292ebc159cf4f0c1cb07164c587a5700a157752cf4a24540d853779b
+round 1: median=28.1391 ms  p95=40.4269 ms  min=24.2127 ms  max=40.4269 ms
+round 2: median=29.9123 ms  p95=32.9288 ms  min=24.8871 ms  max=32.9288 ms
+round 3: median=29.4677 ms  p95=44.6337 ms  min=25.8889 ms  max=44.6337 ms
+summary: median-of-round-medians=29.4677 ms  p95(median of rounds)=40.4269 ms  throughput=33.94 ops/s
+已写入 ../measurements/plan-a-bench.json
+[exit code: 0]
+
+# 参考负载 typical：仓库样例 data/focus-log.json（10 条）/ limit=3，仅作参考不计分。
+
+$ node scripts/bench-rank.js --profile typical --label plan-a --out ../measurements/plan-a-typical.json
+# profile=typical label=plan-a entries=10 tags=sample limit=3 warmup=50 iterations=200 rounds=3
+# checksum=163b7befbf4a737d280b5ba6bf8e724da0e8d866e32296fc5c7f70f91d142369
+round 1: median=0.0018 ms  p95=0.0029 ms  min=0.0016 ms  max=0.3661 ms
+round 2: median=0.0016 ms  p95=0.0018 ms  min=0.0015 ms  max=0.0230 ms
+round 3: median=0.0014 ms  p95=0.0020 ms  min=0.0013 ms  max=0.0206 ms
+summary: median-of-round-medians=0.0016 ms  p95(median of rounds)=0.0020 ms  throughput=625000 ops/s
+已写入 ../measurements/plan-a-typical.json
+[exit code: 0]
+

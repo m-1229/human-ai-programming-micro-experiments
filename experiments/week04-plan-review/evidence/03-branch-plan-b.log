@@ -1,0 +1,95 @@
+# 03 分支 feature/plan-b：性能优先——Map 汇总后只用有界有序数组维护前 limit 名，避免全量排序
+# 生成时间：2026-12-22 21:08:10 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+[exit code: 0]
+
+$ git switch -c feature/plan-b
+Switched to a new branch 'feature/plan-b'
+[exit code: 0]
+
+$ git status --short
+?? src/rank.js
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ 契约：样例数据默认返回前 3 名 (1.0468ms)
+✔ 契约：limit 截断，小数向下取整，超过种类数返回全部 (0.2532ms)
+✔ 契约：limit 非正数或非有限数返回空数组 (0.1632ms)
+✔ 契约：无效记录被剔除，缺省标签归入未分类 (0.2017ms)
+✔ 契约：同分按标签码点升序，limit 变化时顺序稳定 (0.1547ms)
+✔ 契约：不修改入参，返回项只含 tag 与 minutes (0.1421ms)
+✔ 契约：空输入返回空数组 (0.1114ms)
+✔ 契约：确定性随机数据上与参考实现完全一致 (1.5379ms)
+✔ loadEntries：读取 10 条源数据 (0.8266ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4847ms)
+✔ run：写出 summary.json 并返回契约字段 (4.6042ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5062ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1486ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1107ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.464ms)
+✔ summarize：空输入不除零 (0.1531ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.9057
+[exit code: 0]
+
+$ node scripts/clarity-metrics.js src/rank.js
+file: rank.js
+totalLines: 54
+sloc: 43
+commentLines: 4
+blankLines: 7
+functionCount: 3 (normalizeLimit, findInsertIndex, topTags)
+exportedNames: topTags
+decisionPoints: 16
+maxIndentLevel: 3
+[exit code: 0]
+
+$ node -e "const { topTags } = require('./src/rank'); console.log(JSON.stringify(topTags(require('./data/focus-log.json'))))"
+[{"tag":"编程","minutes":200},{"tag":"英语","minutes":55},{"tag":"阅读","minutes":10}]
+[exit code: 0]
+
+$ git add -- src/rank.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ src/rank.js | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)
+[exit code: 0]
+
+$ git commit -m "perf(rank): implement topTags with bounded top-k insertion (plan-b)"
+[feature/plan-b 3e15afa] perf(rank): implement topTags with bounded top-k insertion (plan-b)
+ 1 file changed, 54 insertions(+)
+ create mode 100644 src/rank.js
+[exit code: 0]
+
+$ git log -1 --format="%h %an <%ae> %s"
+3e15afa Seed Maintainer <seed@example.local> perf(rank): implement topTags with bounded top-k insertion (plan-b)
+[exit code: 0]
+
+$ git push -u origin feature/plan-b
+To ../shared.git
+ * [new branch]      feature/plan-b -> feature/plan-b
+branch 'feature/plan-b' set up to track 'origin/feature/plan-b'.
+[exit code: 0]
+
+$ git status --short --branch
+## feature/plan-b...origin/feature/plan-b
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* 3e15afa (HEAD -> feature/plan-b, origin/feature/plan-b) perf(rank): implement topTags with bounded top-k insertion (plan-b)
+| * 4dfdc9a (origin/feature/plan-a, feature/plan-a) feat(rank): implement topTags with aggregate-then-sort (plan-a)
+|/  
+* cefd80b (origin/main, main) chore: seed top-tags requirement and pre-registered review criteria
+[exit code: 0]
+

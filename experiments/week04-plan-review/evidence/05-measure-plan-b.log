@@ -1,0 +1,77 @@
+# 05 测量 feature/plan-b：同一脚本、同一机器顺序测量
+# 生成时间：2026-12-22 21:08:15 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch feature/plan-b
+Switched to branch 'feature/plan-b'
+Your branch is up to date with 'origin/feature/plan-b'.
+[exit code: 0]
+
+$ git rev-parse HEAD
+3e15afaf00773c9c2e2303a057c74a34403bf3b4
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ 契约：样例数据默认返回前 3 名 (1.0908ms)
+✔ 契约：limit 截断，小数向下取整，超过种类数返回全部 (0.2259ms)
+✔ 契约：limit 非正数或非有限数返回空数组 (0.1299ms)
+✔ 契约：无效记录被剔除，缺省标签归入未分类 (0.1055ms)
+✔ 契约：同分按标签码点升序，limit 变化时顺序稳定 (0.1323ms)
+✔ 契约：不修改入参，返回项只含 tag 与 minutes (0.1352ms)
+✔ 契约：空输入返回空数组 (0.0976ms)
+✔ 契约：确定性随机数据上与参考实现完全一致 (1.4729ms)
+✔ loadEntries：读取 10 条源数据 (0.7973ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.561ms)
+✔ run：写出 summary.json 并返回契约字段 (4.8792ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6302ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1665ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1199ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.492ms)
+✔ summarize：空输入不除零 (0.156ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.544
+[exit code: 0]
+
+$ node scripts/clarity-metrics.js src/rank.js --out ../measurements/plan-b-clarity.json
+file: rank.js
+totalLines: 54
+sloc: 43
+commentLines: 4
+blankLines: 7
+functionCount: 3 (normalizeLimit, findInsertIndex, topTags)
+exportedNames: topTags
+decisionPoints: 16
+maxIndentLevel: 3
+已写入 ../measurements/plan-b-clarity.json
+[exit code: 0]
+
+# 主评分负载 stress（与 plan-a 完全相同的种子、规模、轮次与脚本）：
+
+$ node scripts/bench-rank.js --profile stress --label plan-b --out ../measurements/plan-b-bench.json
+# profile=stress label=plan-b entries=200000 tags=60000 limit=5 warmup=3 iterations=15 rounds=3
+# checksum=c8149aa6292ebc159cf4f0c1cb07164c587a5700a157752cf4a24540d853779b
+round 1: median=10.9862 ms  p95=27.6720 ms  min=8.9670 ms  max=27.6720 ms
+round 2: median=10.0432 ms  p95=11.5177 ms  min=9.0487 ms  max=11.5177 ms
+round 3: median=9.3987 ms  p95=11.2821 ms  min=8.7320 ms  max=11.2821 ms
+summary: median-of-round-medians=10.0432 ms  p95(median of rounds)=11.5177 ms  throughput=99.57 ops/s
+已写入 ../measurements/plan-b-bench.json
+[exit code: 0]
+
+# 参考负载 typical（仅作参考不计分）：
+
+$ node scripts/bench-rank.js --profile typical --label plan-b --out ../measurements/plan-b-typical.json
+# profile=typical label=plan-b entries=10 tags=sample limit=3 warmup=50 iterations=200 rounds=3
+# checksum=163b7befbf4a737d280b5ba6bf8e724da0e8d866e32296fc5c7f70f91d142369
+round 1: median=0.0017 ms  p95=0.0026 ms  min=0.0013 ms  max=0.2994 ms
+round 2: median=0.0015 ms  p95=0.0016 ms  min=0.0014 ms  max=0.0292 ms
+round 3: median=0.0013 ms  p95=0.0014 ms  min=0.0011 ms  max=0.0729 ms
+summary: median-of-round-medians=0.0015 ms  p95(median of rounds)=0.0016 ms  throughput=666666.67 ops/s
+已写入 ../measurements/plan-b-typical.json
+[exit code: 0]
+

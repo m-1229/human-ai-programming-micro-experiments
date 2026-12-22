@@ -1,0 +1,83 @@
+# 02 分支 feature/plan-a：清晰优先——Map 汇总全部标签 → 整体排序 → 截取前 limit 名
+# 生成时间：2026-12-22 21:08:07 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch -c feature/plan-a
+Switched to a new branch 'feature/plan-a'
+[exit code: 0]
+
+$ git status --short
+?? src/rank.js
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ 契约：样例数据默认返回前 3 名 (1.058ms)
+✔ 契约：limit 截断，小数向下取整，超过种类数返回全部 (0.257ms)
+✔ 契约：limit 非正数或非有限数返回空数组 (0.1123ms)
+✔ 契约：无效记录被剔除，缺省标签归入未分类 (0.1072ms)
+✔ 契约：同分按标签码点升序，limit 变化时顺序稳定 (0.1052ms)
+✔ 契约：不修改入参，返回项只含 tag 与 minutes (0.1302ms)
+✔ 契约：空输入返回空数组 (0.1029ms)
+✔ 契约：确定性随机数据上与参考实现完全一致 (1.5331ms)
+✔ loadEntries：读取 10 条源数据 (0.8473ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5296ms)
+✔ run：写出 summary.json 并返回契约字段 (4.2719ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5667ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1631ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1147ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5236ms)
+✔ summarize：空输入不除零 (0.1495ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.3362
+[exit code: 0]
+
+$ node scripts/clarity-metrics.js src/rank.js
+file: rank.js
+totalLines: 33
+sloc: 26
+commentLines: 2
+blankLines: 5
+functionCount: 3 (compareRank, normalizeLimit, topTags)
+exportedNames: topTags
+decisionPoints: 8
+maxIndentLevel: 2
+[exit code: 0]
+
+$ node -e "const { topTags } = require('./src/rank'); console.log(JSON.stringify(topTags(require('./data/focus-log.json'))))"
+[{"tag":"编程","minutes":200},{"tag":"英语","minutes":55},{"tag":"阅读","minutes":10}]
+[exit code: 0]
+
+$ git add -- src/rank.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ src/rank.js | 33 +++++++++++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)
+[exit code: 0]
+
+$ git commit -m "feat(rank): implement topTags with aggregate-then-sort (plan-a)"
+[feature/plan-a 4dfdc9a] feat(rank): implement topTags with aggregate-then-sort (plan-a)
+ 1 file changed, 33 insertions(+)
+ create mode 100644 src/rank.js
+[exit code: 0]
+
+$ git log -1 --format="%h %an <%ae> %s"
+4dfdc9a Seed Maintainer <seed@example.local> feat(rank): implement topTags with aggregate-then-sort (plan-a)
+[exit code: 0]
+
+$ git push -u origin feature/plan-a
+To ../shared.git
+ * [new branch]      feature/plan-a -> feature/plan-a
+branch 'feature/plan-a' set up to track 'origin/feature/plan-a'.
+[exit code: 0]
+
+$ git status --short --branch
+## feature/plan-a...origin/feature/plan-a
+[exit code: 0]
+

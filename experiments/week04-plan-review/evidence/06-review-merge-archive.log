@@ -1,0 +1,163 @@
+# 06 评审与取舍：按预注册公式计分 → --no-ff 合并胜出方案 → 落选分支归档保留 → 推送并核验
+# 生成时间：2026-12-22 21:08:17 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+[exit code: 0]
+
+# 人工可读性核对（3 项清单）：plan-a 与 plan-b 均满足 3 项——导出函数与关键不变量有注释；命名达意且无重复/死代码；控制流程自上而下可读——各得 2 分。
+
+$ node scripts/review-score.js --a-bench ../measurements/plan-a-bench.json --b-bench ../measurements/plan-b-bench.json --a-clarity ../measurements/plan-a-clarity.json --b-clarity ../measurements/plan-b-clarity.json --a-readable 2 --b-readable 2 --out ../measurements/review-score.json
+# 按预注册标准计算方案得分（标准见 docs/reviews/plan-review-criteria.md）
+硬门槛 G3 checksum 一致: 是（A=c8149aa6292ebc15… B=c8149aa6292ebc15…）
+
+性能（stress 中位数）: plan-a=29.4677 ms (p95 40.4269 ms)  plan-b=10.0432 ms (p95 11.5177 ms)
+性能得分（满分 10，占 40%）: plan-a=3.41  plan-b=10.00
+
+清晰度（仅 src/rank.js）:
+  maxIndentLevel         plan-a=       2  plan-b=       3
+    -> 得分                plan-a=     3/3  plan-b=     3/3
+  decisionPoints         plan-a=       8  plan-b=      16
+    -> 得分                plan-a=     3/3  plan-b=     1/3
+  sloc                   plan-a=      26  plan-b=      43
+    -> 得分                plan-a=     2/2  plan-b=     1/2
+  readability（人工）        plan-a=     2/2  plan-b=     2/2
+  清晰度总分（占 60%）           plan-a=      10  plan-b=       7
+
+综合得分 = 0.4 × 性能 + 0.6 × 清晰度:
+  plan-a = 0.4 × 3.41 + 0.6 × 10 = 7.36
+  plan-b = 0.4 × 10.00 + 0.6 × 7 = 8.20
+胜出方案: plan-b
+落选方案: plan-a
+已写入 ../measurements/review-score.json
+[exit code: 0]
+
+# 解析评审结果：胜出方案 = plan-b，落选方案 = plan-a。
+
+$ git merge --no-ff feature/plan-b -m "merge: adopt plan-b for topTags after pre-registered review"
+Merge made by the 'ort' strategy.
+ src/rank.js | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)
+ create mode 100644 src/rank.js
+[exit code: 0]
+
+$ git log -1 --format="%h %an <%ae> %s"
+f8645f2 Seed Maintainer <seed@example.local> merge: adopt plan-b for topTags after pre-registered review
+[exit code: 0]
+
+# 合并提交 f8645f2；落选分支 feature/plan-a 提交 4dfdc9a 原样保留，打归档标签固定指向。
+
+$ git tag -a "archive/plan-a-rejected" "4dfdc9a557a5815f8f1b6cb802b46c2123fc2565" -m "Archived losing plan plan-a: kept for reference, not merged into main"
+[exit code: 0]
+
+# 生成并提交决策记录 docs/reviews/top-tags-decision.md（写入真实测量值、胜出/落选处置与复活条件）。
+
+已生成决策记录: D:/human-ai-programming-micro-experiments/experiments/week04-plan-review/work/demo-repo/docs/reviews/top-tags-decision.md
+$ git add -- docs/reviews/top-tags-decision.md
+[exit code: 0]
+
+$ git commit -m "docs(review): record top-tags plan review decision"
+[main da785ab] docs(review): record top-tags plan review decision
+ 1 file changed, 74 insertions(+)
+ create mode 100644 docs/reviews/top-tags-decision.md
+[exit code: 0]
+
+# 合并后核验：全部测试通过、CLI 回归正常、分支/标签/历史状态清晰。
+
+$ node --test --test-reporter=spec
+✔ 契约：样例数据默认返回前 3 名 (1.2277ms)
+✔ 契约：limit 截断，小数向下取整，超过种类数返回全部 (0.247ms)
+✔ 契约：limit 非正数或非有限数返回空数组 (0.1525ms)
+✔ 契约：无效记录被剔除，缺省标签归入未分类 (0.1129ms)
+✔ 契约：同分按标签码点升序，limit 变化时顺序稳定 (0.1436ms)
+✔ 契约：不修改入参，返回项只含 tag 与 minutes (0.3438ms)
+✔ 契约：空输入返回空数组 (0.2414ms)
+✔ 契约：确定性随机数据上与参考实现完全一致 (2.004ms)
+✔ loadEntries：读取 10 条源数据 (1.2687ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.8445ms)
+✔ run：写出 summary.json 并返回契约字段 (6.592ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5481ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1607ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1199ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.54ms)
+✔ summarize：空输入不除零 (0.1707ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.7833
+[exit code: 0]
+
+$ node -e "const { topTags } = require('./src/rank'); console.log(JSON.stringify(topTags(require('./data/focus-log.json'))))"
+[{"tag":"编程","minutes":200},{"tag":"英语","minutes":55},{"tag":"阅读","minutes":10}]
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* da785ab (HEAD -> main) docs(review): record top-tags plan review decision
+*   f8645f2 merge: adopt plan-b for topTags after pre-registered review
+|\  
+| * 3e15afa (origin/feature/plan-b, feature/plan-b) perf(rank): implement topTags with bounded top-k insertion (plan-b)
+|/  
+| * 4dfdc9a (tag: archive/plan-a-rejected, origin/feature/plan-a, feature/plan-a) feat(rank): implement topTags with aggregate-then-sort (plan-a)
+|/  
+* cefd80b (origin/main) chore: seed top-tags requirement and pre-registered review criteria
+[exit code: 0]
+
+$ git branch -v
+  feature/plan-a 4dfdc9a feat(rank): implement topTags with aggregate-then-sort (plan-a)
+  feature/plan-b 3e15afa perf(rank): implement topTags with bounded top-k insertion (plan-b)
+* main           da785ab [ahead 3] docs(review): record top-tags plan review decision
+[exit code: 0]
+
+$ git branch --merged main
+  feature/plan-b
+* main
+[exit code: 0]
+
+$ git branch --no-merged main
+  feature/plan-a
+[exit code: 0]
+
+$ git tag -n
+archive/plan-a-rejected Archived losing plan plan-a: kept for reference, not merged into main
+[exit code: 0]
+
+$ git status --short --branch
+## main...origin/main [ahead 3]
+[exit code: 0]
+
+# 普通推送 main 与落选归档标签（不使用任何强制推送），并核验远程引用：两条 feature 分支与归档标签都保留在共享远程。
+
+$ git push origin main
+To ../shared.git
+   cefd80b..da785ab  main -> main
+[exit code: 0]
+
+$ git push origin "archive/plan-a-rejected"
+To ../shared.git
+ * [new tag]         archive/plan-a-rejected -> archive/plan-a-rejected
+[exit code: 0]
+
+$ git ls-remote origin
+da785abf20e749d8c0a3188d0303753e756b40c5	HEAD
+4dfdc9a557a5815f8f1b6cb802b46c2123fc2565	refs/heads/feature/plan-a
+3e15afaf00773c9c2e2303a057c74a34403bf3b4	refs/heads/feature/plan-b
+da785abf20e749d8c0a3188d0303753e756b40c5	refs/heads/main
+b2908c49f8492e60cf71c5d0170a2b16c9cf22f1	refs/tags/archive/plan-a-rejected
+4dfdc9a557a5815f8f1b6cb802b46c2123fc2565	refs/tags/archive/plan-a-rejected^{}
+[exit code: 0]
+
+$ git status --short --branch
+## main...origin/main
+[exit code: 0]
+
