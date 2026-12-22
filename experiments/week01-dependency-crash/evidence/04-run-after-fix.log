@@ -1,0 +1,35 @@
+$ .venv/Scripts/python.exe peer-handoff/focus_stats.py
+ 专注时长统计  
+┌──────┬──────┐
+│ 标签 │ 分钟 │
+├──────┼──────┤
+│ 编程 │  200 │
+│ 英语 │   55 │
+│ 阅读 │   10 │
+│ 合计 │  265 │
+└──────┴──────┘
+有效记录 8 条（剔除 <5 分钟的 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out/summary.json
+[exit code: 0]
+
+$ cat peer-handoff/out/summary.json
+{
+  "threshold_minutes": 5,
+  "sessions": 8,
+  "excluded_sessions": 2,
+  "total_minutes": 265,
+  "average_minutes": 33.1,
+  "by_tag": {
+    "编程": 200,
+    "英语": 55,
+    "阅读": 10
+  },
+  "by_date": {
+    "2026-12-15": 55,
+    "2026-12-16": 60,
+    "2026-12-17": 30,
+    "2026-12-18": 50,
+    "2026-12-19": 30,
+    "2026-12-20": 40
+  }
+}

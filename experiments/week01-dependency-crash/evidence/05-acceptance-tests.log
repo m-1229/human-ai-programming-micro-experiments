@@ -1,0 +1,12 @@
+$ .venv/Scripts/python.exe -m unittest discover -s tests -v
+test_01_script_exits_zero (test_acceptance.AcceptanceTest.test_01_script_exits_zero) ... ok
+test_02_summary_json_written (test_acceptance.AcceptanceTest.test_02_summary_json_written) ... ok
+test_03_threshold_filters_short_sessions (test_acceptance.AcceptanceTest.test_03_threshold_filters_short_sessions) ... ok
+test_04_totals_match_source_csv (test_acceptance.AcceptanceTest.test_04_totals_match_source_csv) ... ok
+test_05_console_output_shows_totals (test_acceptance.AcceptanceTest.test_05_console_output_shows_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.218s
+
+OK
+[exit code: 0]

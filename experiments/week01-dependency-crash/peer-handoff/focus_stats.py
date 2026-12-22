@@ -52,7 +52,7 @@ def summarize(sessions: list[dict], threshold: int = MIN_FOCUS_MINUTES) -> dict:
 
 def print_report(summary: dict) -> None:
     console = Console()
-    table = Table(title="专注时长统计（有效记录）")
+    table = Table(title="专注时长统计")
     table.add_column("标签", style="cyan")
     table.add_column("分钟", justify="right", style="green")
     for tag, minutes in summary["by_tag"].items():

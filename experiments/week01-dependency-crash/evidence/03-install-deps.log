@@ -1,0 +1,21 @@
+$ python -m venv .venv
+$ .venv/Scripts/python.exe -m pip install -r requirements.txt
+Collecting rich==15.0.0 (from -r requirements.txt (line 2))
+  Using cached rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting markdown-it-py==4.4.0 (from -r requirements.txt (line 5))
+  Using cached markdown_it_py-4.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting mdurl==0.1.2 (from -r requirements.txt (line 6))
+  Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Collecting Pygments==2.21.0 (from -r requirements.txt (line 7))
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Using cached rich-15.0.0-py3-none-any.whl (310 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
+Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Installing collected packages: Pygments, mdurl, markdown-it-py, rich
+
+Successfully installed Pygments-2.21.0 markdown-it-py-4.4.0 mdurl-0.1.2 rich-15.0.0
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: C:\Users\Jaman\WorkBuddy\2026-12-22-20-30-52\human-ai-programming-micro-experiments\experiments\week01-dependency-crash\.venv\Scripts\python.exe -m pip install --upgrade pip
+[exit code: 0]
