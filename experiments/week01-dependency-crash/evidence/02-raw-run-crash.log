@@ -1,0 +1,6 @@
+$ .venv/Scripts/python.exe peer-handoff/focus_stats.py
+Traceback (most recent call last):
+  File "C:\Users\Jaman\WorkBuddy\2026-12-22-20-30-52\human-ai-programming-micro-experiments\experiments\week01-dependency-crash\peer-handoff\focus_stats.py", line 11, in <module>
+    from rich.console import Console
+ModuleNotFoundError: No module named 'rich'
+[exit code: 1]
