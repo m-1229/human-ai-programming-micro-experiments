@@ -7,13 +7,21 @@
 - 所有报错、测试结果、Git 输出均为本机真实运行结果，未做篡改或编造；无法真实完成的部分在记录中如实标注。
 - 每个实验以原子提交（atomic commit）入库，提交历史即实验进度证据。
 
+## 协作三不原则（本项目绝不做的三件事）
+
+1. **绝不强制推送共享分支**：不对 `main` 等共享分支使用 `git push --force` / `--force-with-lease`，不使用 `rebase` / `reset` 改写已推送历史。
+2. **绝不覆盖或回退他人已推送的提交**：遇到推送被拒时不以「我的版本为准」整体覆盖远程，必须保留双方提交并逐处合并审阅。
+3. **绝不推送未验证或带冲突标记的代码**：推送前确认工作区没有冲突标记（`<<<<<<<` / `=======` / `>>>>>>>`），且全部测试通过。
+
+> 第 3 周微实验（双克隆推送冲突）按上述原则完成碰撞与合并，证据见 [`experiments/week03-push-conflict/REPORT.md`](experiments/week03-push-conflict/REPORT.md)。
+
 ## 实验索引
 
 | 周次 | 主题 | 目录 | 状态 |
 | --- | --- | --- | --- |
 | 第 1 周 | 依赖缺失崩溃与最小验收条件 | [`experiments/week01-dependency-crash`](experiments/week01-dependency-crash/REPORT.md) | 已完成 |
 | 第 2 周 | 覆盖丢失与 Git 受控恢复 | [`experiments/week02-overwrite-recovery`](experiments/week02-overwrite-recovery/REPORT.md) | 已完成 |
-| 第 3 周 | 推送冲突与「三不原则」 | 待建 | 未开始 |
+| 第 3 周 | 推送冲突与「三不原则」 | [`experiments/week03-push-conflict`](experiments/week03-push-conflict/REPORT.md) | 已完成 |
 | 第 4 周 | 双分支方案评审与合并取舍 | 待建 | 未开始 |
 | 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | 待建 | 未开始 |
 | 第 6 周 | 多 AI 并发污染与串行审查纪律 | 待建 | 未开始 |

@@ -1,0 +1,50 @@
+# 04 Bob：git merge origin/main 触发真实文件冲突（README.md、src/report.js、tests/report.test.js）
+# 生成时间：2026-12-22 20:59:27 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 不使用 rebase、不使用 force，只用普通合并把 Alice 的提交纳入本地历史。
+
+$ git merge origin/main
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Auto-merging src/report.js
+CONFLICT (content): Merge conflict in src/report.js
+Auto-merging tests/report.test.js
+CONFLICT (content): Merge conflict in tests/report.test.js
+Automatic merge failed; fix conflicts and then commit the result.
+[exit code: 1]
+
+$ git status --short
+UU README.md
+UU src/report.js
+UU tests/report.test.js
+[exit code: 0]
+
+# 冲突标记已真实写入工作区文件（此时绝不能推送，对应三不原则第 3 条）。
+
+$ grep -nE '^(<<<<<<<|=======|>>>>>>>)' README.md src/report.js tests/report.test.js
+README.md:25:<<<<<<< HEAD
+README.md:27:=======
+README.md:30:>>>>>>> origin/main
+src/report.js:16:<<<<<<< HEAD
+src/report.js:18:=======
+src/report.js:23:>>>>>>> origin/main
+tests/report.test.js:30:<<<<<<< HEAD
+tests/report.test.js:34:=======
+tests/report.test.js:38:>>>>>>> origin/main
+[exit code: 0]
+
+$ grep -n -A 8 '^<<<<<<<' src/report.js
+16:<<<<<<< HEAD
+17-  return `有效记录 ${summary.sessions} 条（剔除 ${summary.excludedSessions} 条），总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
+18-=======
+19-  return [
+20-    '专注时长统计',
+21-    `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`,
+22-  ].join('\n');
+23->>>>>>> origin/main
+24-}
+[exit code: 0]
+
+# 两处修改意图都合理：Alice 要在首行加标题，Bob 要显示剔除条数；需要人工合并而不是二选一覆盖。
+

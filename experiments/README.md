@@ -6,3 +6,4 @@
 | --- | --- | --- |
 | `week01-dependency-crash/` | 第 1 周 | 依赖缺失崩溃与最小验收条件 |
 | `week02-overwrite-recovery/` | 第 2 周 | 混乱保存覆盖丢失与 Git 受控恢复 |
+| `week03-push-conflict/` | 第 3 周 | 双克隆推送冲突与三不原则 |

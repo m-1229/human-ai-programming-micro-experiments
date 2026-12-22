@@ -1,0 +1,123 @@
+# 03 Bob：在同一文件同一行做不兼容修改，推送被真实拒绝（[rejected] non-fast-forward）
+# 生成时间：2026-12-22 20:59:24 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# Bob 的修改：把 src/report.js 的汇总行改成「显示剔除条数」，并同步更新测试与 README 预期输出；与 Alice 的标题行改动不兼容。
+
+$ git status --short
+ M README.md
+ M src/report.js
+ M tests/report.test.js
+[exit code: 0]
+
+$ git diff --stat
+ README.md            | 2 +-
+ src/report.js        | 2 +-
+ tests/report.test.js | 5 +++++
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git diff -- src/report.js
+diff --git a/src/report.js b/src/report.js
+index 3c28c58..5172d7c 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -13,7 +13,7 @@ function loadEntries(filePath = DEFAULT_INPUT) {
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
++  return `有效记录 ${summary.sessions} 条（剔除 ${summary.excludedSessions} 条），总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8067ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5866ms)
+✔ run：写出 summary.json 并返回契约字段 (4.3895ms)
+✔ renderSummary：显示被剔除的条数 (0.4216ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6028ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1438ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.111ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4654ms)
+✔ summarize：空输入不除零 (0.1355ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.2683
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条（剔除 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git add -- README.md src/report.js tests/report.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ README.md            | 2 +-
+ src/report.js        | 2 +-
+ tests/report.test.js | 5 +++++
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git commit -m "feat(report): show excluded count in CLI summary"
+[main f8ac95a] feat(report): show excluded count in CLI summary
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %an <%ae> %s"
+f8ac95a Bob <bob@example.local> feat(report): show excluded count in CLI summary
+[exit code: 0]
+
+$ git log --oneline --decorate -3
+f8ac95a (HEAD -> main) feat(report): show excluded count in CLI summary
+e59f67e (origin/main, origin/HEAD) chore: seed focus-log-calc baseline with collaboration rules
+[exit code: 0]
+
+# Bob 在尚未 fetch 的情况下直接推送（模拟「同时推送」）。
+
+$ git push origin main
+To D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code: 1]
+
+# Bob 执行 git fetch 看到远程新提交后，再次尝试直接推送，触发 non-fast-forward。
+
+$ git fetch origin
+From D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared
+   e59f67e..7ddcec5  main       -> origin/main
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* f8ac95a (HEAD -> main) feat(report): show excluded count in CLI summary
+| * 7ddcec5 (origin/main, origin/HEAD) feat(report): add heading line to CLI summary
+|/  
+* e59f67e chore: seed focus-log-calc baseline with collaboration rules
+[exit code: 0]
+
+$ git push origin main
+To D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+[exit code: 1]
+
+# 真实报错：! [rejected] main -> main (non-fast-forward)。按三不原则：不 --force、不覆盖 Alice 的提交、不推送未验证内容，转入普通合并解决。
+

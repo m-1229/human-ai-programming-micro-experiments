@@ -1,0 +1,89 @@
+# 05 Bob：手工合并双方意图 → 清除冲突标记 → 测试通过 → 合并提交 → 普通推送成功
+# 生成时间：2026-12-22 20:59:28 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 合并方案：保留 Alice 的标题行，同时保留 Bob 的「剔除 N 条」；测试与 README 取双方改动的并集，未丢弃任何一方提交。
+
+$ grep -nE '^(<<<<<<<|=======|>>>>>>>)' README.md src/report.js tests/report.test.js
+[exit code: 1]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.774ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4821ms)
+✔ run：写出 summary.json 并返回契约字段 (5.0083ms)
+✔ renderSummary：第一行为标题「专注时长统计」 (0.3563ms)
+✔ renderSummary：显示被剔除的条数 (0.3738ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5597ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1626ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1158ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5062ms)
+✔ summarize：空输入不除零 (0.137ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.5855
+[exit code: 0]
+
+$ node src/report.js
+专注时长统计
+有效记录 8 条（剔除 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git add -- README.md src/report.js tests/report.test.js
+[exit code: 0]
+
+$ git status --short
+M  README.md
+M  src/report.js
+M  tests/report.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ README.md            | 1 +
+ src/report.js        | 5 ++++-
+ tests/report.test.js | 5 +++++
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+[exit code: 0]
+
+$ git diff --name-only --diff-filter=U
+[exit code: 0]
+
+$ git commit --no-edit
+[main 635cf0f] Merge remote-tracking branch 'origin/main'
+[exit code: 0]
+
+$ git log -1 --format="%h %an <%ae> %s"
+635cf0f Bob <bob@example.local> Merge remote-tracking branch 'origin/main'
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+*   635cf0f (HEAD -> main) Merge remote-tracking branch 'origin/main'
+|\  
+| * 7ddcec5 (origin/main, origin/HEAD) feat(report): add heading line to CLI summary
+* | f8ac95a feat(report): show excluded count in CLI summary
+|/  
+* e59f67e chore: seed focus-log-calc baseline with collaboration rules
+[exit code: 0]
+
+# 普通 git push（未加 --force / --force-with-lease）：远程 main 接受合并提交。
+
+$ git push origin main
+To D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared.git
+   7ddcec5..635cf0f  main -> main
+[exit code: 0]
+
+$ git status --short --branch
+## main...origin/main
+[exit code: 0]
+
+$ git rev-parse HEAD
+635cf0f8f88cd96b81784b0eb3382b760252706c
+[exit code: 0]
+
+# 结果：远程 main 同时包含 Alice 与 Bob 的提交及合并提交；历史未被改写。
+

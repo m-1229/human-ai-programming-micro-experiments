@@ -1,0 +1,85 @@
+# 06 Alice：fast-forward 同步远程 main，复跑测试，核对两个克隆与远程一致
+# 生成时间：2026-12-22 20:59:30 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git status --short --branch
+## main...origin/main
+[exit code: 0]
+
+$ git pull --ff-only origin main
+From D:/human-ai-programming-micro-experiments/experiments/week03-push-conflict/work/shared
+ * branch            main       -> FETCH_HEAD
+   7ddcec5..635cf0f  main       -> origin/main
+Updating 7ddcec5..635cf0f
+Fast-forward
+ README.md            | 2 +-
+ src/report.js        | 2 +-
+ tests/report.test.js | 5 +++++
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log --oneline --graph --decorate -8
+*   635cf0f (HEAD -> main, origin/main, origin/HEAD) Merge remote-tracking branch 'origin/main'
+|\  
+| * 7ddcec5 feat(report): add heading line to CLI summary
+* | f8ac95a feat(report): show excluded count in CLI summary
+|/  
+* e59f67e chore: seed focus-log-calc baseline with collaboration rules
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8838ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5252ms)
+✔ run：写出 summary.json 并返回契约字段 (4.3927ms)
+✔ renderSummary：第一行为标题「专注时长统计」 (0.4141ms)
+✔ renderSummary：显示被剔除的条数 (0.3923ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4985ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1461ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1158ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5581ms)
+✔ summarize：空输入不除零 (0.1302ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.5932
+[exit code: 0]
+
+$ node src/report.js
+专注时长统计
+有效记录 8 条（剔除 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ git status --short --branch
+## main...origin/main
+[exit code: 0]
+
+# 最终核对：Alice 克隆 HEAD、Bob 克隆 HEAD 与远程 main 指向同一个合并提交。
+
+$ git rev-parse HEAD
+635cf0f8f88cd96b81784b0eb3382b760252706c
+[exit code: 0]
+
+$ git ls-remote origin refs/heads/main
+635cf0f8f88cd96b81784b0eb3382b760252706c	refs/heads/main
+[exit code: 0]
+
+$ git rev-parse HEAD
+635cf0f8f88cd96b81784b0eb3382b760252706c
+[exit code: 0]
+
+$ git --git-dir=shared.git log --oneline --graph --decorate main
+*   635cf0f (HEAD -> main) Merge remote-tracking branch 'origin/main'
+|\  
+| * 7ddcec5 feat(report): add heading line to CLI summary
+* | f8ac95a feat(report): show excluded count in CLI summary
+|/  
+* e59f67e chore: seed focus-log-calc baseline with collaboration rules
+[exit code: 0]
+
+# 全程只使用普通 push / pull --ff-only / merge，未使用任何强制推送，符合「协作三不原则」。
+
