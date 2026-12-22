@@ -1,0 +1,156 @@
+# 01 基线：两个独立 AI 生成的模块各自自测通过（静默），首次联调抛出真实 TypeError
+# 生成时间：2026-12-22 21:16:26 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；npm 10.9.9；git version 2.55.0.windows.3
+
+# 演示仓库 focus-log-calc 新增两个由 AI 分别独立生成的模块：src/ingest/collector.js（模块 A，采集端，输出 userId / occurredAt 带 +08:00 偏移）与 src/analytics/aggregator.js（模块 B，统计端，假设输入 user_id / occurred_at Unix 秒）。两者各自带有与自身假设一致的单元测试夹具，此前从未在同一份数据上联调。
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week05-schema-contract/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name "Seed Maintainer"
+[exit code: 0]
+
+$ git config user.email "seed@example.local"
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+$ git status --short
+?? .gitignore
+?? README.md
+?? data/
+?? package.json
+?? src/
+?? tests/
+[exit code: 0]
+
+$ git add -- .gitignore README.md package.json data/pings.json src/ingest/collector.js src/analytics/aggregator.js src/integrate.js tests/collector.test.js tests/aggregator.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ .gitignore                  |  5 +++++
+ README.md                   | 14 +++++++++++++
+ data/pings.json             |  8 ++++++++
+ package.json                | 10 +++++++++
+ src/analytics/aggregator.js | 49 +++++++++++++++++++++++++++++++++++++++++++++
+ src/ingest/collector.js     | 33 ++++++++++++++++++++++++++++++
+ src/integrate.js            | 28 ++++++++++++++++++++++++++
+ tests/aggregator.test.js    | 40 ++++++++++++++++++++++++++++++++++++
+ tests/collector.test.js     | 43 +++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 230 insertions(+)
+[exit code: 0]
+
+$ git commit -m "chore: add independently AI-generated collector and aggregator modules"
+[main (root-commit) 9b65ea3] chore: add independently AI-generated collector and aggregator modules
+ 9 files changed, 230 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 data/pings.json
+ create mode 100644 package.json
+ create mode 100644 src/analytics/aggregator.js
+ create mode 100644 src/ingest/collector.js
+ create mode 100644 src/integrate.js
+ create mode 100644 tests/aggregator.test.js
+ create mode 100644 tests/collector.test.js
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+9b65ea3 2026-12-22 21:16:28 +0800 Seed Maintainer <seed@example.local> chore: add independently AI-generated collector and aggregator modules
+[exit code: 0]
+
+# 各模块自己的单元测试全部通过（8/8）——模块内自测无法发现跨模块的字段命名与时间戳假设不一致。
+
+$ npm test
+
+> focus-log-calc@0.5.0 test
+> node --test --test-reporter=spec
+
+✔ aggregator：userKeyOf 去掉 u_ 前缀 (0.5376ms)
+✔ aggregator：dayOf 把 Unix 秒换算为 UTC 日期 (2.2017ms)
+✔ aggregator：同一用户同一天合并为一个桶 (0.6055ms)
+✔ aggregator：结果按 user_id、day_utc 升序 (0.2206ms)
+✔ collector：单条 ping 转为事件（userId / occurredAt） (1.0208ms)
+✔ collector：uid 统一转为字符串 (0.1181ms)
+✔ collector：批量收集保持顺序 (0.0828ms)
+✔ collector：未知活动类型抛出 RangeError (0.2711ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.6525
+[exit code: 0]
+
+# 查看模块 A 实际产出的第一条事件：字段是 userId / occurredAt（camelCase + 带 +08:00 偏移的字符串）。
+
+$ node -e "const { collect } = require('./src/ingest/collector'); console.log(JSON.stringify(collect(require('./data/pings.json'))[0], null, 2))"
+{
+  "userId": "u_1042",
+  "occurredAt": "2026-12-20T09:15:00+08:00",
+  "action": "focus",
+  "minutes": 25
+}
+[exit code: 0]
+
+# 查看模块 B 的源码假设：期望 user_id（snake_case）与 occurred_at（Unix 秒数字）。
+
+$ sed -n '1,28p' src/analytics/aggregator.js
+'use strict';
+
+// 模块 B：统计端（由 AI 独立生成，作者只提供了「按用户、按天汇总活动事件」的需求）。
+// 注意：该模块自行假设输入是 snake_case 字段 user_id，
+// 并把 occurred_at 当作 Unix 秒（数字）来换算日期。
+
+/**
+ * 从事件中取出用户标识，去掉前缀 u_。
+ * @param {{user_id: string}} event
+ */
+function userKeyOf(event) {
+  const rawId = event.user_id.trim();
+  return rawId.slice(2);
+}
+
+/**
+ * 把 Unix 秒时间戳换算为 UTC 日期字符串 YYYY-MM-DD。
+ * @param {{occurred_at: number}} event
+ */
+function dayOf(event) {
+  return new Date(event.occurred_at * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * 按「用户 + UTC 日期」汇总活动事件。
+ * @param {Array<{user_id: string, occurred_at: number, action: string, minutes: number}>} events
+ */
+function aggregate(events) {
+[exit code: 0]
+
+# 首次联调（采集端输出直接交给统计端）：真实崩溃。
+
+$ node src/integrate.js
+D:\human-ai-programming-micro-experiments\experiments\week05-schema-contract\work\demo-repo\src\analytics\aggregator.js:12
+  const rawId = event.user_id.trim();
+                              ^
+
+TypeError: Cannot read properties of undefined (reading 'trim')
+    at userKeyOf (D:\human-ai-programming-micro-experiments\experiments\week05-schema-contract\work\demo-repo\src\analytics\aggregator.js:12:31)
+    at aggregate (D:\human-ai-programming-micro-experiments\experiments\week05-schema-contract\work\demo-repo\src\analytics\aggregator.js:31:20)
+    at Object.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week05-schema-contract\work\demo-repo\src\integrate.js:15:17)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.4
+[exit code: 1]
+

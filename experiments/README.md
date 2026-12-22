@@ -8,3 +8,4 @@
 | `week02-overwrite-recovery/` | 第 2 周 | 混乱保存覆盖丢失与 Git 受控恢复 |
 | `week03-push-conflict/` | 第 3 周 | 双克隆推送冲突与三不原则 |
 | `week04-plan-review/` | 第 4 周 | 双分支方案评审与合并取舍 |
+| `week05-schema-contract/` | 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 |

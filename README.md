@@ -23,7 +23,7 @@
 | 第 2 周 | 覆盖丢失与 Git 受控恢复 | [`experiments/week02-overwrite-recovery`](experiments/week02-overwrite-recovery/REPORT.md) | 已完成 |
 | 第 3 周 | 推送冲突与「三不原则」 | [`experiments/week03-push-conflict`](experiments/week03-push-conflict/REPORT.md) | 已完成 |
 | 第 4 周 | 双分支方案评审与合并取舍 | [`experiments/week04-plan-review`](experiments/week04-plan-review/REPORT.md) | 已完成 |
-| 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | 待建 | 未开始 |
+| 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | [`experiments/week05-schema-contract`](experiments/week05-schema-contract/REPORT.md) | 已完成 |
 | 第 6 周 | 多 AI 并发污染与串行审查纪律 | 待建 | 未开始 |
 | 第 7 周 | 无文档交接 vs AGENTS.md 交接卡 | 待建 | 未开始 |
 | 第 8 周 | 新增需求评估与版本边界锁定 | 待建 | 未开始 |

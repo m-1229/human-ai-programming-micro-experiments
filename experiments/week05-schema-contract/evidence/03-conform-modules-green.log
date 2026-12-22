@@ -1,0 +1,118 @@
+# 03 按契约修正两个模块：采集端输出 UTC Z + snake_case 并在出口校验；统计端入口校验后按 UTC 日汇总；测试全绿、联调跑通
+# 生成时间：2026-12-22 21:16:35 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；npm 10.9.9；git version 2.55.0.windows.3
+
+$ git status --short
+ M README.md
+ M src/analytics/aggregator.js
+ M src/ingest/collector.js
+ M tests/aggregator.test.js
+ M tests/collector.test.js
+[exit code: 0]
+
+# 修复后的完整测试套件：单元测试 + 契约测试 + 联调测试全部通过。
+
+$ npm test
+
+> focus-log-calc@0.5.0 test
+> node --test --test-reporter=spec
+
+✔ aggregator：userKeyOf 去掉 u_ 前缀 (0.5143ms)
+✔ aggregator：dayOf 取 UTC 时间戳的日期部分 (0.0909ms)
+✔ aggregator：同一用户同一天合并为一个桶 (1.0323ms)
+✔ aggregator：结果按 user_id、day_utc 升序 (0.1267ms)
+✔ collector：单条 ping 转为契约事件（user_id / occurred_at） (3.2261ms)
+✔ collector：本地时间带 +08:00 偏移时折算为 UTC (0.1396ms)
+✔ collector：批量收集保持顺序 (0.1828ms)
+✔ collector：未知活动类型抛出 RangeError (0.3371ms)
+✔ collector：无法解析的时间戳抛出 RangeError (0.1043ms)
+✔ 契约：schema 为 draft 2020-12 且禁止未声明字段 (1.2774ms)
+✔ 契约：采集端对样例数据的全部输出都通过 schema 校验 (2.9756ms)
+✔ 契约：旧的 camelCase 字段（userId / occurredAt）被拒绝 (0.2256ms)
+✔ 契约：Unix 秒数字时间戳被拒绝 (0.092ms)
+✔ 契约：带 +08:00 偏移的本地时间戳被拒绝（必须是 UTC Z） (0.0916ms)
+✔ 契约：多余字段被拒绝 (0.0881ms)
+✔ 契约：合法事件通过校验且原样返回 (0.1464ms)
+✔ 契约：统计端收到旧结构时抛 ContractViolationError，而不是 TypeError (0.4667ms)
+✔ 联调：采集端输出直接交给统计端，完整跑通并得到预期汇总 (4.3128ms)
+✔ 联调：按 UTC 日切分——本地 12-21 00:30+08:00 归入 UTC 12-20 (0.2924ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.7207
+[exit code: 0]
+
+# 联调重新执行：采集端输出直接交给统计端，成功输出按用户与 UTC 日期汇总的结果。
+
+$ node src/integrate.js
+用户 | UTC 日期 | 事件数 | 分钟 | 活动分布
+u_1042 | 2026-12-20 | 4 | 70 | break:1,focus:2,review:1
+u_2087 | 2026-12-20 | 1 | 45 | focus:1
+u_2087 | 2026-12-21 | 1 | 20 | focus:1
+[exit code: 0]
+
+$ cat out/activity-summary.json
+[
+  {
+    "user_id": "u_1042",
+    "day_utc": "2026-12-20",
+    "events": 4,
+    "minutes": 70,
+    "actions": {
+      "focus": 2,
+      "break": 1,
+      "review": 1
+    }
+  },
+  {
+    "user_id": "u_2087",
+    "day_utc": "2026-12-20",
+    "events": 1,
+    "minutes": 45,
+    "actions": {
+      "focus": 1
+    }
+  },
+  {
+    "user_id": "u_2087",
+    "day_utc": "2026-12-21",
+    "events": 1,
+    "minutes": 20,
+    "actions": {
+      "focus": 1
+    }
+  }
+]
+[exit code: 0]
+
+# 核对采集端实际产出的第一条事件已符合契约（user_id / occurred_at 为 UTC Z）。
+
+$ node -e "const { collect } = require('./src/ingest/collector'); console.log(JSON.stringify(collect(require('./data/pings.json'))[0]))"
+{"user_id":"u_1042","occurred_at":"2026-12-20T01:15:00Z","action":"focus","minutes":25}
+[exit code: 0]
+
+$ git add -- README.md src/ingest/collector.js src/analytics/aggregator.js tests/collector.test.js tests/aggregator.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ README.md                   | 20 +++++++++++---------
+ src/analytics/aggregator.js | 26 ++++++++++++++------------
+ src/ingest/collector.js     | 33 ++++++++++++++++++++++++---------
+ tests/aggregator.test.js    | 13 ++++++-------
+ tests/collector.test.js     | 21 ++++++++++++---------
+ 5 files changed, 67 insertions(+), 46 deletions(-)
+[exit code: 0]
+
+$ git commit -m "fix(ingest,analytics): conform both modules to ActivityEvent contract"
+[main cbf5c49] fix(ingest,analytics): conform both modules to ActivityEvent contract
+ 5 files changed, 67 insertions(+), 46 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %ad %an <%ae> %s" --date=iso
+cbf5c49 2026-12-22 21:16:38 +0800 Seed Maintainer <seed@example.local> fix(ingest,analytics): conform both modules to ActivityEvent contract
+[exit code: 0]
+
