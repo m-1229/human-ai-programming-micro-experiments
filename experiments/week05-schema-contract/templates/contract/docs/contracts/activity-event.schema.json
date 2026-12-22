@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/focus-log-calc/contracts/activity-event.schema.json",
+  "title": "ActivityEvent",
+  "description": "采集端（模块 A）与统计端（模块 B）之间唯一合法的活动事件结构。字段命名统一 snake_case；occurred_at 统一为 UTC 的 RFC 3339 秒精度时间戳（以 Z 结尾）；禁止任何未声明字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["user_id", "occurred_at", "action", "minutes"],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "pattern": "^u_[0-9]{4}$",
+      "description": "用户标识，形如 u_1042"
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "format": "date-time",
+      "description": "活动发生时间，UTC，秒精度，固定以 Z 结尾，例如 2026-12-20T01:15:00Z"
+    },
+    "action": {
+      "type": "string",
+      "enum": ["focus", "break", "review"],
+      "description": "活动类型"
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 720,
+      "description": "活动时长（分钟），1–720 的整数"
+    }
+  }
+}

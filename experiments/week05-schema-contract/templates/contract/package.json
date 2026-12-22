@@ -1,0 +1,15 @@
+{
+  "name": "focus-log-calc",
+  "version": "0.5.0",
+  "private": true,
+  "description": "课程微实验演示项目：专注记录统计（第 5 周：活动事件采集与统计联调）",
+  "scripts": {
+    "test": "node --test --test-reporter=spec",
+    "integrate": "node src/integrate.js",
+    "contract:probe": "node scripts/check-legacy-payloads.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
