@@ -23,6 +23,47 @@
   针对第 6 周多 AI 并发污染事故制定：同一工作区同一时刻只允许一个 AI 会话写入；开工前登记范围锁定白名单并用 `scripts/check-scope.js` 校验；每个会话必须通过五道审查门（范围 / 差异 / 全量测试 / 静默输出 / 原子提交）后才轮到下一个；命名与口径以 `main` 为准，过期补丁必须在当前 `main` 重做。证据见 [`experiments/week06-ai-concurrent-pollution/REPORT.md`](experiments/week06-ai-concurrent-pollution/REPORT.md)。
 - **回归测试套件与 MR 评审记录（A5）**：[`experiments/week10-regression/REPORT.md`](experiments/week10-regression/REPORT.md)
   为演示项目建立 `npm run regression` 一条命令跑全量的回归套件（5 条核心用例：正常 / 空值 / 非法边界），并以「分支 + 评审记录文档」模拟规范 MR 流程（3 处实质意见 + 采纳与修改证据），同时整理三不原则执行证据。
+- **可验证微里程碑与进度审计（A6）**：[`experiments/week11-milestone/REPORT.md`](experiments/week11-milestone/REPORT.md)
+  用「口头进度 vs 测试通过率 + 原子提交记录」做进度审计，把 14 周课程拆成可验证的微型里程碑（每个里程碑以真实测试输出 + commit 号为验收证据），拒绝「只口头声称已完成」。
+- **README 无损复现盲测与许可证排查（A6）**：[`experiments/week12-readme-blindtest/REPORT.md`](experiments/week12-readme-blindtest/REPORT.md)
+  仓库采用 MIT License（[`LICENSE`](LICENSE)），已排查全部第三方依赖许可证兼容性（[`THIRD_PARTY_NOTICES.md`](experiments/week12-readme-blindtest/THIRD_PARTY_NOTICES.md)）；并以「新克隆到干净目录、仅按 README 操作」做无损复现盲测，记录卡点并修复文档（新增「快速开始」章节）。
+
+## 快速开始（如何复现实验）
+
+> 本仓库是课程微实验记录仓库，每个实验都能一键复现。下面是最小复现路径。
+
+**环境要求**：`git`、`bash`（Git Bash / Linux / macOS）、`node` v20+（第 1 周另需 `python` v3.11+，仅该周使用）。第 5 周联调需联网 `npm install`。
+
+**1. 克隆仓库**
+
+```bash
+git clone https://github.com/m-1229/human-ai-programming-micro-experiments.git
+cd human-ai-programming-micro-experiments
+```
+
+**2. 复现指定某一周实验**（以第 2 周为例）
+
+```bash
+bash experiments/week02-overwrite-recovery/run_experiment.sh
+```
+
+脚本会在已忽略的 `work/` 里重建演练目录、真实执行并重写该周 `evidence/` 日志，不会改动仓库本体。
+
+**3. 直接跑演示项目 `focus-log-calc` 的测试**（零第三方依赖，Node 内置 `node:test`）
+
+```bash
+cd experiments/week02-overwrite-recovery/templates/base
+node --test --test-reporter=spec
+```
+
+**4. 跑回归测试套件**（第 10 周 / A5，一条命令跑全量 5 条核心用例）
+
+```bash
+cd experiments/week10-regression/templates/baseline
+npm run regression
+```
+
+> 更完整的运行/测试指令、接口约定与禁止事项见 [`AGENTS.md`](AGENTS.md)（新会话接手卡）。
 
 ## 实验索引
 
@@ -38,8 +79,8 @@
 | 第 8 周 | 新增需求评估与版本边界锁定 | 待建 | 未开始 |
 | 第 9 周 | 自动合并成功后的竞态冲突与评审拦截 | 待建 | 未开始 |
 | 第 10 周 | AI 宣称修复与回归测试（A5 补强） | [`experiments/week10-regression`](experiments/week10-regression/REPORT.md) | 已完成 |
-| 第 11 周 | 口头进度 vs 测试通过率 + 原子提交 | 待建 | 未开始 |
-| 第 12 周 | README 盲测复现与开源许可证排查 | 待建 | 未开始 |
+| 第 11 周 | 口头进度 vs 测试通过率 + 原子提交（A6 补强） | [`experiments/week11-milestone`](experiments/week11-milestone/REPORT.md) | 已完成 |
+| 第 12 周 | README 盲测复现与开源许可证排查（A6 补强） | [`experiments/week12-readme-blindtest`](experiments/week12-readme-blindtest/REPORT.md) | 已完成 |
 | 第 13 周 | 技术债重构与 AI 协同效能复盘 | 待建 | 未开始 |
 | 第 14 周 | 期末综合实操考核（不做） | — | 不适用 |
 
