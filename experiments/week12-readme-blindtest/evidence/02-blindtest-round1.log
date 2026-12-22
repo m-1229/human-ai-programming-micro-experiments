@@ -1,0 +1,20 @@
+# 第 12 周 / A6 盲测 —— 第 1 轮（修复前）：新用户仅凭 README 复现
+# 生成时间: 2026-12-22 22:30:20 +0800
+# 环境: node v22.23.4 / git git version 2.55.0.windows.3
+
+# 克隆远程 HEAD：b56b2db —— b56b2db docs(week10): add regression report, MR review record and three-no principles evidence
+# 规则：只读 README.md，不读 AGENTS.md / REPORT.md / 源码。
+
+## 卡点 P1：README 顶层没有『快速开始 / 如何复现第一个实验』的最小路径
+$ grep -nE "git clone|快速开始|如何复现|复现方式|clone" README.md
+  [无匹配] README 顶层没有写「git clone / 快速开始」
+
+## 卡点 P2：README 只字未提 run_experiment.sh，也没有可复制的复现命令示例
+$ grep -n "run_experiment" README.md
+  [无匹配]
+
+## 卡点 P3：README 未说明运行环境（Node 版本 / bash / Python 仅 week01 需要）
+$ grep -niE "node|python|bash|环境|依赖" README.md
+31:| 第 1 周 | 依赖缺失崩溃与最小验收条件 | [`experiments/week01-dependency-crash`](experiments/week01-dependency-crash/REPORT.md) | 已完成 |
+
+## 结论（第 1 轮）：新用户只凭 README 无法复现任何实验——3 个卡点全部命中，需修复 README。
