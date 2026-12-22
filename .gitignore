@@ -7,6 +7,8 @@ __pycache__/
 
 # 实验运行生成物
 experiments/**/out/
+# 第 2 周起：演练脚本重建的临时工作目录（含独立演示仓库，不纳入课程仓库）
+experiments/**/work/
 
 # 操作系统 / 编辑器
 .DS_Store
