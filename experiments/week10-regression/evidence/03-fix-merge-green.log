@@ -1,0 +1,86 @@
+# 第 10 周 / A5 — 阶段 3：按评审意见修复、回归全绿、--no-ff 合并
+# 生成时间: 2026-12-22 22:23:43 +0800
+
+# # 回 main，按 MR 意见 1 修复 isValid（恢复 Number.isFinite），并把评审文档 MR-REVIEW.md 入库。
+
+$ git checkout -q main
+[exit code: 0]
+
+$ git add src/stats.js docs/MR-REVIEW.md
+[exit code: 0]
+
+$ git commit -q -m 'fix: restore Number.isFinite validation and add MR review record'
+[exit code: 0]
+
+# # 修复后回归套件——真实全绿：
+
+$ npm run regression
+
+> focus-log-calc@0.1.0 regression
+> node --test --test-reporter=spec "tests/regression/*.test.js"
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.2495ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1116ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.0988ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0905ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.1527ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.4929
+[exit code: 0]
+
+# # 全量单测——真实全绿（10 条）：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.2999ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1154ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1005ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0912ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.3273ms)
+✔ loadEntries：读取 10 条源数据 (0.8597ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4755ms)
+✔ run：写出 summary.json 并返回契约字段 (4.2468ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5242ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1619ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1227ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4989ms)
+✔ summarize：空输入不除零 (0.1362ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.5693
+[exit code: 0]
+
+# # --no-ff 合并 feature/robustness，保留合并提交（合并结果与 main 修复后一致）。
+
+$ git merge --no-ff feature/robustness -m 'merge: robustness branch after review'
+Merge made by the 'ort' strategy.
+ src/stats.js | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+*   69f6a6c (HEAD -> main) merge: robustness branch after review
+|\  
+| * 3358249 (feature/robustness) refactor: loosen minutes validation (WIP)
+* | ab21f5f fix: restore Number.isFinite validation and add MR review record
+|/  
+* 4d42565 chore: bootstrap focus-log-calc with regression suite
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]

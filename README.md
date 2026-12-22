@@ -21,6 +21,8 @@
   给任何新接手的 AI / 开发者会话：先读 `AGENTS.md` 和本 `README.md`。内容包括项目意图、协作三不原则、接口/Schema 约定、关键文件、运行与测试指令、标准工作流与禁止事项。交接验证（无文档 vs 仅有 `README.md` + `AGENTS.md`）见 [`experiments/week07-agents-handover/REPORT.md`](experiments/week07-agents-handover/REPORT.md)。
 - **单工作区串行审查与范围锁定规范**：[`docs/serial-review-and-scope-lock.md`](docs/serial-review-and-scope-lock.md)
   针对第 6 周多 AI 并发污染事故制定：同一工作区同一时刻只允许一个 AI 会话写入；开工前登记范围锁定白名单并用 `scripts/check-scope.js` 校验；每个会话必须通过五道审查门（范围 / 差异 / 全量测试 / 静默输出 / 原子提交）后才轮到下一个；命名与口径以 `main` 为准，过期补丁必须在当前 `main` 重做。证据见 [`experiments/week06-ai-concurrent-pollution/REPORT.md`](experiments/week06-ai-concurrent-pollution/REPORT.md)。
+- **回归测试套件与 MR 评审记录（A5）**：[`experiments/week10-regression/REPORT.md`](experiments/week10-regression/REPORT.md)
+  为演示项目建立 `npm run regression` 一条命令跑全量的回归套件（5 条核心用例：正常 / 空值 / 非法边界），并以「分支 + 评审记录文档」模拟规范 MR 流程（3 处实质意见 + 采纳与修改证据），同时整理三不原则执行证据。
 
 ## 实验索引
 
@@ -35,7 +37,7 @@
 | 第 7 周 | 无文档交接 vs AGENTS.md 交接卡（A4 补强） | [`experiments/week07-agents-handover`](experiments/week07-agents-handover/REPORT.md) | 已完成 |
 | 第 8 周 | 新增需求评估与版本边界锁定 | 待建 | 未开始 |
 | 第 9 周 | 自动合并成功后的竞态冲突与评审拦截 | 待建 | 未开始 |
-| 第 10 周 | AI 宣称修复与回归测试 | 待建 | 未开始 |
+| 第 10 周 | AI 宣称修复与回归测试（A5 补强） | [`experiments/week10-regression`](experiments/week10-regression/REPORT.md) | 已完成 |
 | 第 11 周 | 口头进度 vs 测试通过率 + 原子提交 | 待建 | 未开始 |
 | 第 12 周 | README 盲测复现与开源许可证排查 | 待建 | 未开始 |
 | 第 13 周 | 技术债重构与 AI 协同效能复盘 | 待建 | 未开始 |
