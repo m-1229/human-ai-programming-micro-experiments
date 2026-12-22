@@ -1,0 +1,35 @@
+# 第三方依赖许可证排查（A6 第一部分）
+# 生成时间: 2026-12-22 22:28:33 +0800
+# 环境: node v22.23.4 / git git version 2.55.0.windows.3
+
+## 1. 全仓库依赖清单文件定位
+$ find . \( -name "package.json" -o -name "requirements*.txt" -o -name "pyproject.toml" -o -name "package-lock.json" \) -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./experiments/*/work/*" | sort
+./experiments/week01-dependency-crash/requirements.txt
+./experiments/week02-overwrite-recovery/templates/base/package.json
+./experiments/week03-push-conflict/templates/seed/package.json
+./experiments/week04-plan-review/templates/baseline/package.json
+./experiments/week05-schema-contract/templates/baseline/package.json
+./experiments/week05-schema-contract/templates/contract/package.json
+./experiments/week05-schema-contract/templates/fixed/package.json
+./experiments/week06-ai-concurrent-pollution/templates/baseline/package.json
+./experiments/week10-regression/templates/baseline/package.json
+
+## 2. Node 依赖（week05 contract）license 字段实测
+$ cd experiments/week05-schema-contract/work/demo-repo/node_modules
+$ for p in ajv ajv-formats fast-deep-equal fast-uri json-schema-traverse require-from-string; do node -e "const p=require(\"./$p/package.json\"); console.log(p.name, p.version, JSON.stringify(p.license))"; done
+
+## 3. 根 LICENSE 文件类型确认
+$ file LICENSE 2>/dev/null || ls -la LICENSE
+C:\Users\Jaman\.workbuddy\binaries\PortableGit\versions\1.3.0\bin\bash.exe: line 25: file: command not found
+-rw-r--r-- 1 Jaman 197121 1152 Dec 22 22:28 LICENSE
+
+
+## 2. Node 依赖（week05 contract）license 字段实测
+$ cd experiments/week05-schema-contract/work/demo-repo/node_modules
+$ for p in ajv ajv-formats fast-deep-equal fast-uri json-schema-traverse require-from-string; do node -e "..." done
+ajv 8.20.0 "MIT"
+ajv-formats 3.0.1 "MIT"
+fast-deep-equal 3.1.3 "MIT"
+fast-uri 3.1.9 "BSD-3-Clause"
+json-schema-traverse 1.0.0 "MIT"
+require-from-string 2.0.2 "MIT"
