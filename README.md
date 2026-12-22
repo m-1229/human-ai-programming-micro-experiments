@@ -17,6 +17,8 @@
 
 ## 协作规范
 
+- **新会话接手卡（AGENTS.md）**：[`AGENTS.md`](AGENTS.md)
+  给任何新接手的 AI / 开发者会话：先读 `AGENTS.md` 和本 `README.md`。内容包括项目意图、协作三不原则、接口/Schema 约定、关键文件、运行与测试指令、标准工作流与禁止事项。交接验证（无文档 vs 仅有 `README.md` + `AGENTS.md`）见 [`experiments/week07-agents-handover/REPORT.md`](experiments/week07-agents-handover/REPORT.md)。
 - **单工作区串行审查与范围锁定规范**：[`docs/serial-review-and-scope-lock.md`](docs/serial-review-and-scope-lock.md)
   针对第 6 周多 AI 并发污染事故制定：同一工作区同一时刻只允许一个 AI 会话写入；开工前登记范围锁定白名单并用 `scripts/check-scope.js` 校验；每个会话必须通过五道审查门（范围 / 差异 / 全量测试 / 静默输出 / 原子提交）后才轮到下一个；命名与口径以 `main` 为准，过期补丁必须在当前 `main` 重做。证据见 [`experiments/week06-ai-concurrent-pollution/REPORT.md`](experiments/week06-ai-concurrent-pollution/REPORT.md)。
 
@@ -30,7 +32,7 @@
 | 第 4 周 | 双分支方案评审与合并取舍 | [`experiments/week04-plan-review`](experiments/week04-plan-review/REPORT.md) | 已完成 |
 | 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | [`experiments/week05-schema-contract`](experiments/week05-schema-contract/REPORT.md) | 已完成 |
 | 第 6 周 | 多 AI 并发污染与串行审查纪律 | [`experiments/week06-ai-concurrent-pollution`](experiments/week06-ai-concurrent-pollution/REPORT.md) | 已完成 |
-| 第 7 周 | 无文档交接 vs AGENTS.md 交接卡 | 待建 | 未开始 |
+| 第 7 周 | 无文档交接 vs AGENTS.md 交接卡（A4 补强） | [`experiments/week07-agents-handover`](experiments/week07-agents-handover/REPORT.md) | 已完成 |
 | 第 8 周 | 新增需求评估与版本边界锁定 | 待建 | 未开始 |
 | 第 9 周 | 自动合并成功后的竞态冲突与评审拦截 | 待建 | 未开始 |
 | 第 10 周 | AI 宣称修复与回归测试 | 待建 | 未开始 |

@@ -1,0 +1,28 @@
+# 第 7 周 / A4 交接验证 — 真实仓库根目录只读 README.md + AGENTS.md 的关键信息可达性
+# 生成时间: 2026-12-22 22:19:27 +0800
+# 源仓库 HEAD: 6c302da37c1c606e2a8d6e7d018cd0c6740bc7be
+
+# 交接探针运行记录
+# 模式: docs-check
+# 目标副本: D:\human-ai-programming-micro-experiments
+# 时间: 2026-12-22T14:19:27.956Z
+# 环境: node v22.23.4 / win32
+
+README.md: 5110 字节 / 58 行
+AGENTS.md: 11232 字节 / 121 行
+
+## 1. 仅凭文档回答 10 个接手问题
+  [可达] H1 这个仓库是做什么的（课程与用途） -> 文档第 3 行: 本仓库是《人机协同编程与工作流基础》课程标准第四部分「单元教学设计（工程困境与微实验落点）」U1–U6 共 14 周微实验的记录仓库。
+  [可达] H2 实验目录放哪里、怎么命名 -> 文档第 47 行: experiments/weekNN-<topic>/
+  [可达] H3 证据规则（真实运行、不得编造） -> 文档第 6 行: - 每个子目录包含实验记录 `REPORT.md`、可复现代码与 `evidence/` 下的真实终端输出。
+  [可达] H4 协作三不原则 -> 文档第 10 行: ## 协作三不原则（本项目绝不做的三件事）
+  [可达] H5 运行与测试命令 -> 文档第 90 行: │   ├── run_experiment.sh      # 一键复现：重建 work/ 并重写 evidence/（week01 为 Python 复现步骤）
+  [可达] H6 Schema 契约字段命名与时间戳约定 -> 文档第 113 行: - 契约文件：`docs/contracts/activity-event.schema.json`，JSON Schema **draft 2020-12**，`addition
+  [可达] H7 哪些目录不入库（work/out/.workbuddy 等） -> 文档第 68 行: - **每个实验的交付物**：可复现脚本 + 真实终端证据（`evidence/`）+ 中文实验记录 `REPORT.md` + 原子提交；脚本重建的临时目录 `work/` 不入
+  [可达] H8 提交与推送约定（原子提交 / 前缀 / push origin main） -> 文档第 8 行: - 每个实验以原子提交（atomic commit）入库，提交历史即实验进度证据。
+  [可达] H9 禁止事项（禁 force push、禁覆盖他人提交、禁冲突标记） -> 文档第 12 行: 1. **绝不强制推送共享分支**：不对 `main` 等共享分支使用 `git push --force` / `--force-with-lease`，不使用 `rebase`
+  [可达] H10 当前进度（哪些周已完成、第 14 周不做） -> 文档第 70 行: - **当前进度**：`week01`–`week07`（含本接手卡与交接验证）已完成；`cross-validation-specpick`（真实同伴项目评审）已完成；`week
+文档可达: 10/10
+
+汇总: 只读 README.md + AGENTS.md 两份文档，可达 10/10，耗时 18 ms
+[probe exit code: 0]

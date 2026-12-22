@@ -1,0 +1,138 @@
+# 第 7 周交接实验 — 场景 A：无文档接手
+# 生成时间: 2026-12-22 22:19:25 +0800
+# 源仓库 HEAD: 6c302da37c1c606e2a8d6e7d018cd0c6740bc7be
+# 副本: work/no-doc（课程仓库副本，删除所有 .md 说明文档，仅保留代码/脚本/模板/历史证据日志）
+# 副本 .md 文档数量: 0
+# 副本文件总数: 128
+
+# 交接探针运行记录
+# 模式: no-doc
+# 目标副本: D:\human-ai-programming-micro-experiments\experiments\week07-agents-handover\work\no-doc
+# 时间: 2026-12-22T14:19:25.952Z
+# 环境: node v22.23.4 / win32
+
+## 0. 文档清点
+根目录 README.md: 不存在；根目录 AGENTS.md: 不存在；副本中 .md 文档共 0 个
+
+## 1. 仅凭文档回答 10 个接手问题
+（没有任何文档：README.md / AGENTS.md 均不存在，10 个问题都无法从文档确认）
+
+## 2. 无文档时从代码 / 脚本 / 历史日志里找线索
+仅代码/脚本/配置（不含 evidence/）: 94 个文件, 185914 字节, 4527 行
+连同历史日志（不含 .md）: 128 个文件, 346202 字节, 8489 行
+
+  [线索] H1 这个仓库是做什么的（课程与用途） -> experiments/week02-overwrite-recovery/run_experiment.sh:98: run "$REPO" "$LOG02" 'git commit -m "chore: bootstrap focus-log-calc skeleton with sample 
+  [线索（仅日志）] H2 实验目录放哪里、怎么命名 -> experiments/week02-overwrite-recovery/evidence/01-nongit-disaster.log:5: # 说明：初始文件放在 work/plain-folder（无 .git）。脚本设置了 GIT_CEILING_DIRECTORIES=/d/human-ai-programmin
+  [线索] H3 证据规则（真实运行、不得编造） -> experiments/week02-overwrite-recovery/run_experiment.sh:3: # 作用：重建 work/ 下的两个场景，并把每一步的真实命令与输出写入 evidence/。
+  [线索] H4 协作三不原则 -> experiments/week03-push-conflict/run_experiment.sh:4: #       Bob 的推送被真实拒绝（[rejected] non-fast-forward），随后按「三不原则」合并解决并普通推送。
+  [线索] H5 运行与测试命令 -> experiments/week02-overwrite-recovery/run_experiment.sh:57: run "$PLAIN" "$LOG01" "node --test --test-reporter=spec"
+  [线索] H6 Schema 契约字段命名与时间戳约定 -> experiments/week05-schema-contract/run_experiment.sh:55: note "$LOG01" "# 演示仓库 focus-log-calc 新增两个由 AI 分别独立生成的模块：src/ingest/collector.js（模块 A，采集端，输
+  [线索] H7 哪些目录不入库（work/out/.workbuddy 等） -> .gitignore:11: experiments/**/work/
+  [线索] H8 提交与推送约定（原子提交 / 前缀 / push origin main） -> experiments/week02-overwrite-recovery/run_experiment.sh:78: # 02 场景 B：独立 Git 仓库 + 有目的的原子提交
+  [线索] H9 禁止事项（禁 force push、禁覆盖他人提交、禁冲突标记） -> experiments/week03-push-conflict/run_experiment.sh:157: note "$LOG04" "# 冲突标记已真实写入工作区文件（此时绝不能推送，对应三不原则第 3 条）。"
+  [无线索] H10 当前进度（哪些周已完成、第 14 周不做）
+代码/脚本可拼凑线索: 8/10；连同历史日志: 9/10
+
+无文档阻碍：遍历到 7 个同名 focus-log-calc 项目，无法从文档判断应改哪一个（只能询问原作者或猜测）：
+  - experiments/week02-overwrite-recovery/templates/base
+  - experiments/week03-push-conflict/templates/seed
+  - experiments/week04-plan-review/templates/baseline
+  - experiments/week05-schema-contract/templates/baseline
+  - experiments/week05-schema-contract/templates/contract
+  - experiments/week05-schema-contract/templates/fixed
+  - experiments/week06-ai-concurrent-pollution/templates/baseline
+按路径启发式猜测为 experiments/week02-overwrite-recovery/templates/base（无文档可证实）；遍历定位耗时 12 ms
+从 package.json 读出测试命令: node --test --test-reporter=spec
+为确认接口契约，需阅读 src/tests 4 个文件共 138 行（另有 src/config.js、data/focus-log.json 与既有测试断言语义）
+
+## 3. 小修改任务：为 focus-log-calc 增加 longestMinutes 字段
+修改前基线测试: exit=0, pass=8, fail=0
+修改后测试输出（尾部）:
+✔ loadEntries：读取 10 条源数据 (0.8899ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5294ms)
+✔ run：写出 summary.json 并返回契约字段 (4.8488ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5672ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1656ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.077ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5416ms)
+✔ summarize：空输入不除零 (0.0864ms)
+✔ summarize：最长单次 60 分钟（只算有效记录） (0.0723ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+修改后测试: exit=0, pass=9, fail=0
+小修改任务耗时（从开始发现到测试通过）: 326 ms（0.33 s）
+
+## 4. 汇总
+{
+  "mode": "no-doc",
+  "docsFiles": 0,
+  "factsFromDocs": "0/10",
+  "codeClues": {
+    "codeOnly": "8/10",
+    "withLogs": "9/10",
+    "codeFiles": 94,
+    "codeBytes": 185914,
+    "allFiles": 128,
+    "allBytes": 346202
+  },
+  "locateMs": 12,
+  "taskMs": 326,
+  "tests": {
+    "pass": 9,
+    "fail": 0,
+    "exit": 0
+  },
+  "totalMs": 431
+}
+[probe exit code: 0]
+
+============================================================
+[真实 diff] 无文档副本中小修改实际改动了哪些文件（对比源仓库模板）
+============================================================
+--- /d/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/templates/base/src/stats.js	2026-12-22 20:49:54.740529100 +0800
++++ /d/human-ai-programming-micro-experiments/experiments/week07-agents-handover/work/no-doc/experiments/week02-overwrite-recovery/templates/base/src/stats.js	2026-12-22 22:19:26.221829300 +0800
+@@ -23,6 +23,7 @@
+     excludedSessions: entries.length - valid.length,
+     totalMinutes,
+     averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
++    longestMinutes: valid.length === 0 ? 0 : Math.max(...valid.map((entry) => entry.minutes)),
+     byTag,
+   };
+ }
+--- /d/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/templates/base/src/report.js	2026-12-22 20:49:54.860167000 +0800
++++ /d/human-ai-programming-micro-experiments/experiments/week07-agents-handover/work/no-doc/experiments/week02-overwrite-recovery/templates/base/src/report.js	2026-12-22 22:19:26.221829300 +0800
+@@ -13,7 +13,7 @@
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
++  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条，最长一次 ${summary.longestMinutes} 分钟。`;
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+--- /d/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/templates/base/tests/stats.test.js	2026-12-22 20:49:54.988607800 +0800
++++ /d/human-ai-programming-micro-experiments/experiments/week07-agents-handover/work/no-doc/experiments/week02-overwrite-recovery/templates/base/tests/stats.test.js	2026-12-22 22:19:26.227682500 +0800
+@@ -39,6 +39,12 @@
+     excludedSessions: 0,
+     totalMinutes: 0,
+     averageMinutes: 0,
++    longestMinutes: 0,
+     byTag: {},
+   });
+ });
++
++test('summarize：最长单次 60 分钟（只算有效记录）', () => {
++  const summary = summarize(entries);
++  assert.equal(summary.longestMinutes, 60);
++});
+--- /d/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/templates/base/tests/report.test.js	2026-12-22 20:49:55.122178800 +0800
++++ /d/human-ai-programming-micro-experiments/experiments/week07-agents-handover/work/no-doc/experiments/week02-overwrite-recovery/templates/base/tests/report.test.js	2026-12-22 22:19:26.229156500 +0800
+@@ -17,6 +17,7 @@
+   assert.match(text, /有效记录 8 条/);
+   assert.match(text, /总计 265 分钟/);
+   assert.match(text, /平均 33\.1 分钟\/条/);
++  assert.match(text, /最长一次 60 分钟/);
+ });
+ 
+ test('run：写出 summary.json 并返回契约字段', () => {
