@@ -12,7 +12,7 @@
 | 周次 | 主题 | 目录 | 状态 |
 | --- | --- | --- | --- |
 | 第 1 周 | 依赖缺失崩溃与最小验收条件 | [`experiments/week01-dependency-crash`](experiments/week01-dependency-crash/REPORT.md) | 已完成 |
-| 第 2 周 | 覆盖丢失与 Git 受控恢复 | 待建 | 未开始 |
+| 第 2 周 | 覆盖丢失与 Git 受控恢复 | [`experiments/week02-overwrite-recovery`](experiments/week02-overwrite-recovery/REPORT.md) | 已完成 |
 | 第 3 周 | 推送冲突与「三不原则」 | 待建 | 未开始 |
 | 第 4 周 | 双分支方案评审与合并取舍 | 待建 | 未开始 |
 | 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | 待建 | 未开始 |

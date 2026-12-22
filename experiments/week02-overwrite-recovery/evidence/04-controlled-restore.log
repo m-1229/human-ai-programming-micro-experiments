@@ -1,0 +1,84 @@
+# 受控恢复 —— 只对单个被误改文件执行 git restore --worktree
+# 生成时间：2026-12-22 20:51:36 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 恢复前确认：误改文件尚未 git add，暂存区（索引）仍指向 HEAD 的正确版本，因此 --worktree 默认从索引恢复。
+
+$ git diff --cached --name-only
+[exit code: 0]
+
+# 受控恢复命令：只指定 src/stats.js 一个路径，不碰其他文件。
+
+$ git restore --worktree -- src/stats.js
+[exit code: 0]
+
+# 恢复后核验 1：工作区状态与未提交文件列表。
+
+$ git status --short
+ M src/report.js
+?? src/stats_最终版.js
+?? src/stats_最终版_v2.js
+?? src/stats_最终版_v2_修改.js
+[exit code: 0]
+
+$ git diff --name-only
+src/report.js
+[exit code: 0]
+
+# 恢复后核验 2：src/stats.js 与 HEAD 中版本的对象哈希一致，且无差异。
+
+$ git hash-object src/stats.js
+12b6ffdb8199378d9b1d0c8bdb9736b12b03cd96
+[exit code: 0]
+
+$ git rev-parse HEAD:src/stats.js
+12b6ffdb8199378d9b1d0c8bdb9736b12b03cd96
+[exit code: 0]
+
+$ git diff -- src/stats.js
+[exit code: 0]
+
+# 恢复后核验 3：另一处合法未提交修改 src/report.js 完好保留，未被恢复动作波及。
+
+$ git diff -- src/report.js
+diff --git a/src/report.js b/src/report.js
+index 3c28c58..57dc783 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -13,7 +13,10 @@ function loadEntries(filePath = DEFAULT_INPUT) {
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
++  return [
++    '专注时长统计',
++    `有效记录 ${summary.sessions} 条（剔除 ${summary.excludedSessions} 条），总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`,
++  ].join('\n');
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+[exit code: 0]
+
+# 恢复后核验 4：验收测试重新全部通过。
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8441ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5292ms)
+✔ run：写出 summary.json 并返回契约字段 (4.4131ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5022ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1378ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1074ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.445ms)
+✔ summarize：空输入不除零 (0.1338ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.2965
+[exit code: 0]
+
+# 结果：只有 src/stats.js 这一个文件回到 HEAD 版本；src/report.js 的合法修改仍在；3 个混乱草稿未跟踪、未被 Git 恢复动作删除。
+

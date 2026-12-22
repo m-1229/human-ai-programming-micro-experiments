@@ -1,0 +1,248 @@
+# 场景 B 事故现场 —— 混乱保存覆盖 src/stats.js，同时存在一处合法的未提交修改
+# 生成时间：2026-12-22 20:51:34 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 事故前基线：HEAD 即 4 个原子提交后的干净状态。
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+$ git hash-object src/stats.js
+12b6ffdb8199378d9b1d0c8bdb9736b12b03cd96
+[exit code: 0]
+
+$ git rev-parse HEAD:src/stats.js
+12b6ffdb8199378d9b1d0c8bdb9736b12b03cd96
+[exit code: 0]
+
+# 合法的未提交修改：正在改 src/report.js 的终端输出（加标题行并显示剔除条数），尚未提交，恢复时必须保留。
+
+$ git status --short
+ M src/report.js
+[exit code: 0]
+
+$ git diff -- src/report.js
+diff --git a/src/report.js b/src/report.js
+index 3c28c58..57dc783 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -13,7 +13,10 @@ function loadEntries(filePath = DEFAULT_INPUT) {
+ }
+ 
+ function renderSummary(summary) {
+-  return `有效记录 ${summary.sessions} 条，总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`;
++  return [
++    '专注时长统计',
++    `有效记录 ${summary.sessions} 条（剔除 ${summary.excludedSessions} 条），总计 ${summary.totalMinutes} 分钟，平均 ${summary.averageMinutes} 分钟/条。`,
++  ].join('\n');
+ }
+ 
+ function run({ input = DEFAULT_INPUT, output = DEFAULT_OUTPUT, log = console.log } = {}) {
+[exit code: 0]
+
+# 混乱保存：在 src/ 下反复另存出三个「最终版」草稿（未跟踪文件）。
+
+$ ls -la src/
+total 29
+drwxr-xr-x 1 Jaman 197121    0 Dec 22 20:51 .
+drwxr-xr-x 1 Jaman 197121    0 Dec 22 20:51 ..
+-rw-r--r-- 1 Jaman 197121  212 Dec 22 20:51 config.js
+-rw-r--r-- 1 Jaman 197121 1179 Dec 22 20:51 report.js
+-rw-r--r-- 1 Jaman 197121  789 Dec 22 20:51 stats.js
+-rw-r--r-- 1 Jaman 197121 1032 Dec 22 20:51 stats_最终版.js
+-rw-r--r-- 1 Jaman 197121  853 Dec 22 20:51 stats_最终版_v2.js
+-rw-r--r-- 1 Jaman 197121  649 Dec 22 20:51 stats_最终版_v2_修改.js
+[exit code: 0]
+
+# 覆盖动作：把「最新草稿」stats_最终版_v2_修改.js 复制成正式文件 src/stats.js。
+
+$ cp "src/stats_最终版_v2_修改.js" src/stats.js
+[exit code: 0]
+
+# 事故后的 Git 工作区状态与差异统计。
+
+$ git status --short
+ M src/report.js
+ M src/stats.js
+?? src/stats_最终版.js
+?? src/stats_最终版_v2.js
+?? src/stats_最终版_v2_修改.js
+[exit code: 0]
+
+$ git diff --stat
+ src/report.js |  5 ++++-
+ src/stats.js  | 21 +++++----------------
+ 2 files changed, 9 insertions(+), 17 deletions(-)
+[exit code: 0]
+
+$ git diff -- src/stats.js
+diff --git a/src/stats.js b/src/stats.js
+index 12b6ffd..d01b47c 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -1,30 +1,19 @@
+ 'use strict';
+ 
++// 混乱保存 3/3：stats_最终版_v2_修改.js
++// 从 v2 继续改：把逻辑拆成 roundToOne / buildByTag，但工具函数没保存进来
+ const config = require('./config');
+ 
+-function isValid(entry) {
+-  return Number.isFinite(entry.minutes) && entry.minutes >= config.minMinutes;
+-}
+-
+-function roundToOne(value) {
+-  return Math.round(value * 10) / 10;
+-}
+-
+ function summarize(entries) {
+-  const valid = entries.filter(isValid);
++  const valid = entries.filter((entry) => entry.minutes > config.minMinutes);
+   const totalMinutes = valid.reduce((sum, entry) => sum + entry.minutes, 0);
+-  const byTag = {};
+-  for (const entry of valid) {
+-    const tag = entry.tag || config.defaultTag;
+-    byTag[tag] = (byTag[tag] || 0) + entry.minutes;
+-  }
+   return {
+     sessions: valid.length,
+     excludedSessions: entries.length - valid.length,
+     totalMinutes,
+     averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
+-    byTag,
++    byTag: buildByTag(valid),
+   };
+ }
+ 
+-module.exports = { isValid, summarize };
++module.exports = { summarize };
+[exit code: 0]
+
+# 事故后果：验收测试与命令行真实失败。
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.7633ms)
+✖ renderSummary：输出包含有效条数、总分钟数、平均值 (0.6232ms)
+✖ run：写出 summary.json 并返回契约字段 (1.8827ms)
+✖ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5169ms)
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1178ms)
+✖ summarize：总分钟数 265，平均 33.1 (0.0689ms)
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0681ms)
+✖ summarize：空输入不除零 (0.0758ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.7772
+
+✖ failing tests:
+
+test at tests\report.test.js:15:1
+✖ renderSummary：输出包含有效条数、总分钟数、平均值 (0.6232ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\report.test.js:16:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at tests\report.test.js:22:1
+✖ run：写出 summary.json 并返回契约字段 (1.8827ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+      at run (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\report.js:23:19)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\report.test.js:24:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:13:1
+✖ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5169ms)
+  TypeError: isValid is not a function
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\stats.test.js:14:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+
+test at tests\stats.test.js:19:1
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1178ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\stats.test.js:20:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at tests\stats.test.js:25:1
+✖ summarize：总分钟数 265，平均 33.1 (0.0689ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\stats.test.js:26:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:31:1
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0681ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\stats.test.js:32:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:36:1
+✖ summarize：空输入不除零 (0.0758ms)
+  ReferenceError: buildByTag is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:15:12)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\tests\stats.test.js:37:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+[exit code: 1]
+
+$ node src/report.js
+D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14
+    averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
+                                 ^
+
+ReferenceError: roundToOne is not defined
+    at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\stats.js:14:34)
+    at run (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\report.js:23:19)
+    at Object.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\demo-repo\src\report.js:32:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.4
+[exit code: 1]
+
+# 此时工作区里：src/stats.js 被误改（未暂存），src/report.js 是合法未提交修改（未暂存），还有 3 个未跟踪的混乱草稿。
+

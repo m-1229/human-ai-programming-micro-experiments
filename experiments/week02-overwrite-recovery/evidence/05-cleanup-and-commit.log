@@ -1,0 +1,129 @@
+# 善后 —— 留档混乱草稿、显式清理、验证合法修改并原子提交
+# 生成时间：2026-12-22 20:51:38 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 先把三份混乱草稿原样复制到 evidence/messy-saves/ 留档（不放进演示仓库）。
+
+$ ls -1
+stats_最终版.js
+stats_最终版_v2.js
+stats_最终版_v2_修改.js
+[exit code: 0]
+
+# 显式删除三个已知的未跟踪草稿文件；不使用 git clean -fd（避免误删其他未跟踪的工作成果）。
+
+$ rm -- "src/stats_最终版.js" "src/stats_最终版_v2.js" "src/stats_最终版_v2_修改.js"
+[exit code: 0]
+
+$ git status --short
+ M src/report.js
+[exit code: 0]
+
+# 把保留下来的合法修改补成完整原子变更：更新测试断言与 README 预期输出（src/report.js 已在恢复中幸存）。
+
+$ git status --short
+ M README.md
+ M src/report.js
+ M tests/report.test.js
+[exit code: 0]
+
+$ git diff --stat
+ README.md            | 3 ++-
+ src/report.js        | 5 ++++-
+ tests/report.test.js | 6 ++++++
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8936ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4802ms)
+✔ renderSummary：包含标题行与剔除条数 (0.2988ms)
+✔ run：写出 summary.json 并返回契约字段 (4.5141ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5469ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1507ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1267ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5075ms)
+✔ summarize：空输入不除零 (0.5657ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.3371
+[exit code: 0]
+
+# 原子提交：只提交「终端汇总增加标题行与剔除条数」这一件事（代码 + 测试 + 文档）。
+
+$ git add -- src/report.js tests/report.test.js README.md
+[exit code: 0]
+
+$ git diff --cached --stat
+ README.md            | 3 ++-
+ src/report.js        | 5 ++++-
+ tests/report.test.js | 6 ++++++
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git commit -m "feat(report): show heading and excluded count in CLI summary"
+[main 8424bcc] feat(report): show heading and excluded count in CLI summary
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+# 最终验证：命令行输出、summary.json 与全部测试。
+
+$ node src/report.js
+专注时长统计
+有效记录 8 条（剔除 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ cat out/summary.json
+{
+  "sessions": 8,
+  "excludedSessions": 2,
+  "totalMinutes": 265,
+  "averageMinutes": 33.1,
+  "byTag": {
+    "编程": 200,
+    "英语": 55,
+    "阅读": 10
+  }
+}
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.7885ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4736ms)
+✔ renderSummary：包含标题行与剔除条数 (0.3057ms)
+✔ run：写出 summary.json 并返回契约字段 (4.3892ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6081ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1675ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1221ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5636ms)
+✔ summarize：空输入不除零 (0.1568ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.6375
+[exit code: 0]
+
+$ git log --oneline --decorate
+8424bcc (HEAD -> main) feat(report): show heading and excluded count in CLI summary
+8d5f716 docs: document summary contract and expected CLI output
+29100c4 feat(report): add CLI summary renderer and JSON output
+4a7d02c feat(stats): add summarize with threshold filter
+6079372 chore: bootstrap focus-log-calc skeleton with sample data
+[exit code: 0]
+
+# 最终状态：工作区干净，全部测试通过，混乱草稿没有进入任何提交。
+

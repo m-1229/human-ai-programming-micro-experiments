@@ -1,0 +1,174 @@
+# 场景 A：没有 Git 的普通文件夹 —— 混乱保存覆盖后无法恢复
+# 生成时间：2026-12-22 20:51:27 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 说明：初始文件放在 work/plain-folder（无 .git）。脚本设置了 GIT_CEILING_DIRECTORIES=/d/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/work，阻止 git 向上发现课程仓库，确保这里真的是「没有版本控制的普通文件夹」。
+
+# 初始状态：src/config.js、src/stats.js、data/focus-log.json、tests/stats.test.js 已就位，基线测试应全部通过。
+
+$ ls -la
+total 0
+drwxr-xr-x 1 Jaman 197121 0 Dec 22 20:51 .
+drwxr-xr-x 1 Jaman 197121 0 Dec 22 20:51 ..
+drwxr-xr-x 1 Jaman 197121 0 Dec 22 20:51 data
+drwxr-xr-x 1 Jaman 197121 0 Dec 22 20:51 src
+drwxr-xr-x 1 Jaman 197121 0 Dec 22 20:51 tests
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5214ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1516ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1125ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4687ms)
+✔ summarize：空输入不除零 (0.1407ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.9568
+[exit code: 0]
+
+$ sha256sum src/stats.js
+2d8734f94d65e6aede316b1c35c7276adc066ec1eb366f9cb6881415f310628a *src/stats.js
+[exit code: 0]
+
+# 步骤 1：同一份逻辑被反复另存为三个「最终版」草稿（stats_最终版.js、stats_最终版_v2.js、stats_最终版_v2_修改.js），原样内容见 evidence/messy-saves/。
+
+$ ls -la src/
+total 21
+drwxr-xr-x 1 Jaman 197121    0 Dec 22 20:51 .
+drwxr-xr-x 1 Jaman 197121    0 Dec 22 20:51 ..
+-rw-r--r-- 1 Jaman 197121  212 Dec 22 20:51 config.js
+-rw-r--r-- 1 Jaman 197121  789 Dec 22 20:51 stats.js
+-rw-r--r-- 1 Jaman 197121 1032 Dec 22 20:51 stats_最终版.js
+-rw-r--r-- 1 Jaman 197121  853 Dec 22 20:51 stats_最终版_v2.js
+-rw-r--r-- 1 Jaman 197121  649 Dec 22 20:51 stats_最终版_v2_修改.js
+[exit code: 0]
+
+# 步骤 2：混乱中把「最新草稿」复制成正式文件 src/stats.js，覆盖动作发生。
+
+$ cp "src/stats_最终版_v2_修改.js" src/stats.js
+[exit code: 0]
+
+# 步骤 3：查看覆盖后果。
+
+$ head -n 20 src/stats.js
+'use strict';
+
+// 混乱保存 3/3：stats_最终版_v2_修改.js
+// 从 v2 继续改：把逻辑拆成 roundToOne / buildByTag，但工具函数没保存进来
+const config = require('./config');
+
+function summarize(entries) {
+  const valid = entries.filter((entry) => entry.minutes > config.minMinutes);
+  const totalMinutes = valid.reduce((sum, entry) => sum + entry.minutes, 0);
+  return {
+    sessions: valid.length,
+    excludedSessions: entries.length - valid.length,
+    totalMinutes,
+    averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
+    byTag: buildByTag(valid),
+  };
+}
+
+module.exports = { summarize };
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✖ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4357ms)
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1119ms)
+✖ summarize：总分钟数 265，平均 33.1 (0.0595ms)
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0594ms)
+✖ summarize：空输入不除零 (0.0563ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.9593
+
+✖ failing tests:
+
+test at tests\stats.test.js:13:1
+✖ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4357ms)
+  TypeError: isValid is not a function
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\tests\stats.test.js:14:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+
+test at tests\stats.test.js:19:1
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1119ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\tests\stats.test.js:20:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at tests\stats.test.js:25:1
+✖ summarize：总分钟数 265，平均 33.1 (0.0595ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\tests\stats.test.js:26:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:31:1
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0594ms)
+  ReferenceError: roundToOne is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\src\stats.js:14:34)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\tests\stats.test.js:32:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:36:1
+✖ summarize：空输入不除零 (0.0563ms)
+  ReferenceError: buildByTag is not defined
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\src\stats.js:15:12)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week02-overwrite-recovery\work\plain-folder\tests\stats.test.js:37:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+[exit code: 1]
+
+$ sha256sum src/stats.js
+4359f0b214f0adc3c0b95012ad52d1d9823083f191e6e554c3b5559a08c5b9bf *src/stats.js
+[exit code: 0]
+
+$ sha256sum src/stats_最终版*.js
+f73a1926bd27108a1664a3ab402e484e78460306696fc4a46298be25a908b497 *src/stats_最终版.js
+ca1d7e9e463d51789a3c4160f2bf7bb7697a316a177580c86d3e91a8760f24c4 *src/stats_最终版_v2.js
+4359f0b214f0adc3c0b95012ad52d1d9823083f191e6e554c3b5559a08c5b9bf *src/stats_最终版_v2_修改.js
+[exit code: 0]
+
+$ git status
+fatal: not a git repository (or any of the parent directories): .git
+[exit code: 128]
+
+$ git log --oneline
+fatal: not a git repository (or any of the parent directories): .git
+[exit code: 128]
+
+# 结果：覆盖前 src/stats.js 的 sha256 为 2d8734f94d65e6aede316b1c35c7276adc066ec1eb366f9cb6881415f310628a；覆盖后该哈希不存在于任何文件。目录没有 .git、没有备份，git 报 not a git repository（退出码 128），旧版本无法恢复。
+

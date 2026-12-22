@@ -1,0 +1,218 @@
+# 场景 B：独立 Git 仓库 —— 有目的的原子提交
+# 生成时间：2026-12-22 20:51:29 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 在 work/demo-repo 新建独立 Git 仓库（work/ 已被课程仓库 .gitignore 忽略，不嵌套提交）。
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week02-overwrite-recovery/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name
+m-1229
+[exit code: 0]
+
+$ git config user.email
+2928503731@qq.com
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+# 提交 1/4：只放项目骨架与样例数据（package.json、.gitignore、README.md、data/focus-log.json）。
+
+$ git add -- package.json .gitignore README.md data/focus-log.json
+[exit code: 0]
+
+$ git diff --cached --stat
+ .gitignore          |  1 +
+ README.md           | 14 ++++++++++++++
+ data/focus-log.json | 12 ++++++++++++
+ package.json        | 11 +++++++++++
+ 4 files changed, 38 insertions(+)
+[exit code: 0]
+
+$ node -e "console.log(require('./data/focus-log.json').length + ' entries loaded')"
+10 entries loaded
+[exit code: 0]
+
+$ git commit -m "chore: bootstrap focus-log-calc skeleton with sample data"
+[main (root-commit) 6079372] chore: bootstrap focus-log-calc skeleton with sample data
+ 4 files changed, 38 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 data/focus-log.json
+ create mode 100644 package.json
+[exit code: 0]
+
+# 提交 2/4：只加统计核心（src/config.js、src/stats.js）及其测试 tests/stats.test.js；提交前先跑测试。
+
+$ git add -- src/config.js src/stats.js tests/stats.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ src/config.js       |  7 +++++++
+ src/stats.js        | 30 ++++++++++++++++++++++++++++++
+ tests/stats.test.js | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+)
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6327ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1393ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1174ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.486ms)
+✔ summarize：空输入不除零 (0.2473ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.3365
+[exit code: 0]
+
+$ git commit -m "feat(stats): add summarize with threshold filter"
+[main 4a7d02c] feat(stats): add summarize with threshold filter
+ 3 files changed, 81 insertions(+)
+ create mode 100644 src/config.js
+ create mode 100644 src/stats.js
+ create mode 100644 tests/stats.test.js
+[exit code: 0]
+
+# 提交 3/4：只加报告输出（src/report.js）及其测试 tests/report.test.js；提交前先跑全部测试。
+
+$ git add -- src/report.js tests/report.test.js
+[exit code: 0]
+
+$ git diff --cached --stat
+ src/report.js        | 32 ++++++++++++++++++++++++++++++++
+ tests/report.test.js | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+)
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8335ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5208ms)
+✔ run：写出 summary.json 并返回契约字段 (4.7781ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.509ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1503ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1179ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4814ms)
+✔ summarize：空输入不除零 (0.1426ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.7639
+[exit code: 0]
+
+$ git commit -m "feat(report): add CLI summary renderer and JSON output"
+[main 29100c4] feat(report): add CLI summary renderer and JSON output
+ 2 files changed, 60 insertions(+)
+ create mode 100644 src/report.js
+ create mode 100644 tests/report.test.js
+[exit code: 0]
+
+$ node src/report.js
+有效记录 8 条，总计 265 分钟，平均 33.1 分钟/条。
+已写入 out\summary.json
+[exit code: 0]
+
+$ cat out/summary.json
+{
+  "sessions": 8,
+  "excludedSessions": 2,
+  "totalMinutes": 265,
+  "averageMinutes": 33.1,
+  "byTag": {
+    "编程": 200,
+    "英语": 55,
+    "阅读": 10
+  }
+}
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+# 提交 4/4：只更新文档 README.md，补全统计口径、预期输出与输出契约。
+
+$ git add -- README.md
+[exit code: 0]
+
+$ git diff --cached --stat
+ README.md | 26 ++++++++++++++++++++++++--
+ 1 file changed, 24 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.8777ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5283ms)
+✔ run：写出 summary.json 并返回契约字段 (4.3876ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5238ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.153ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1181ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5712ms)
+✔ summarize：空输入不除零 (0.1614ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.6955
+[exit code: 0]
+
+$ git commit -m "docs: document summary contract and expected CLI output"
+[main 8d5f716] docs: document summary contract and expected CLI output
+ 1 file changed, 24 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log --oneline --decorate
+8d5f716 (HEAD -> main) docs: document summary contract and expected CLI output
+29100c4 feat(report): add CLI summary renderer and JSON output
+4a7d02c feat(stats): add summarize with threshold filter
+6079372 chore: bootstrap focus-log-calc skeleton with sample data
+[exit code: 0]
+
+$ git log --stat --format="%h %s"
+8d5f716 docs: document summary contract and expected CLI output
+
+ README.md | 26 ++++++++++++++++++++++++--
+ 1 file changed, 24 insertions(+), 2 deletions(-)
+29100c4 feat(report): add CLI summary renderer and JSON output
+
+ src/report.js        | 32 ++++++++++++++++++++++++++++++++
+ tests/report.test.js | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+)
+4a7d02c feat(stats): add summarize with threshold filter
+
+ src/config.js       |  7 +++++++
+ src/stats.js        | 30 ++++++++++++++++++++++++++++++
+ tests/stats.test.js | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+)
+6079372 chore: bootstrap focus-log-calc skeleton with sample data
+
+ .gitignore          |  1 +
+ README.md           | 14 ++++++++++++++
+ data/focus-log.json | 12 ++++++++++++
+ package.json        | 11 +++++++++++
+ 4 files changed, 38 insertions(+)
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+
+# 说明：4 个提交各只做一件事，每个代码提交在提交前测试全绿；提交历史即实验步骤证据。
+
