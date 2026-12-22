@@ -1,0 +1,49 @@
+# 第 11 周 / A6 微里程碑进度审计 —— 真实证据
+# 生成时间: 2026-12-22 22:31:55 +0800
+# 环境: node v22.23.4 / git git version 2.55.0.windows.3
+
+## 1. 原子提交记录（全部提交历史，按 scope 归类）
+$ git log --oneline --no-merges
+b56b2db docs(week10): add regression report, MR review record and three-no principles evidence
+3cdbd59 feat(week10): add regression suite and MR review simulation
+173ab5f docs(week07): add handover report, real evidence and index updates
+eaeb820 feat(week07): add AGENTS.md handover card and reproducible handover experiment
+6c302da docs(cross-validation): fill SpecPick peer-review checklist
+8c544b9 docs(cross-validation): add SpecPick peer-review record and CLI command evidence
+fc900b2 docs(week06): add concurrency pollution report, real evidence and serial-review discipline
+e77ea8b feat(week06): add reproducible multi-session concurrency pollution experiment
+a6754cd docs(week05): add schema-contract report, real crash evidence and contract
+f1aff9b feat(week05): add reproducible schema-contract experiment
+f8b843c docs(week04): add plan review report, real measurement evidence and ADR
+cf6799b feat(week04): add reproducible dual-branch plan-review experiment
+9d87e42 docs(week03): add push-conflict report, real evidence and three-no principles
+fe6fb4b feat(week03): add reproducible dual-clone push-conflict experiment
+cfa3815 chore: ignore local workspace metadata
+2e9659a docs(week02): add experiment report with real terminal evidence
+d24f7a0 chore: enforce LF line endings for shell scripts
+b3cdde1 feat(week02): add reproducible overwrite-recovery experiment script
+e7ef505 docs(week01): add experiment report with real terminal evidence
+1a36ab0 fix(week01): pin deps, document reproducible run, add acceptance tests
+e216559 fix(week01): strip UTF-8 BOM from focus log so CSV header parses
+aead9ea feat(week01): add peer handoff script and clean-env crash evidence
+cc06f44 chore: initialize course micro-experiments repository
+
+$ git rev-list --count HEAD
+总提交数: 23
+
+## 2. 演示项目测试通过率（真实运行）
+$ cd experiments/week02-overwrite-recovery/templates/base && node --test --test-reporter=spec
+  [focus-log-calc 单测输出，节选]
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+$ cd experiments/week10-regression/templates/baseline && npm run regression
+  [回归套件输出，节选]
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+$ cd experiments/week05-schema-contract/work/demo-repo && npm test
+  [契约测试输出，节选]
+ℹ tests 19
+ℹ pass 19
+ℹ fail 0
