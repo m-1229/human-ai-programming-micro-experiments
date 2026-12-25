@@ -1,0 +1,41 @@
+# 数据清洗工具 —— 测试全绿证据
+# 生成时间: 2026-12-25 21:45:29 +0800
+# 环境: node v22.23.4
+
+$ npm test
+
+> data-scrubber@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ isEmpty 覆盖四类空值 (0.6286ms)
+✔ clean 剔除全空行 (0.2487ms)
+✔ clean 按整行去重保留首次出现 (0.1503ms)
+✔ clean 数字规范化并修剪字符串 (0.1069ms)
+✔ clean 空输入返回空结果且不抛异常 (0.4659ms)
+✔ assertCleanResult 校验计数守恒 (0.3507ms)
+✔ parseCsv 处理 BOM、引号内逗号与 CRLF (0.2367ms)
+✔ toCsv 序列化可还原字段 (0.259ms)
+✔ 端到端：脏 CSV 清洗后计数正确 (0.6636ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.696
+
+==============================
+# 端到端闭环证据（CSV）
+$ node src/report.js data/raw-sample.csv
+输入 7 行，剔除空行 1，去重 1，规范化 1 个字段，输出 5 行
+已写入 out\raw-sample.clean.csv
+
+--- 输出文件 out/raw-sample.clean.csv ---
+name,minutes,tag
+Alice,40,focus
+Bob,25,focus
+Carol,5,reading
+Dave,0,
+Eve,90,
+

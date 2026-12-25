@@ -1,0 +1,11 @@
+{
+  "name": "data-scrubber",
+  "version": "0.1.0",
+  "private": true,
+  "description": "纯本地、零第三方依赖的命令行数据清洗工具（课程自选作品）",
+  "main": "src/report.js",
+  "scripts": {
+    "start": "node src/report.js",
+    "test": "node --test --test-reporter=spec"
+  }
+}
