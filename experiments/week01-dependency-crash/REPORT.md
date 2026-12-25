@@ -177,6 +177,48 @@ KeyError: 'date'
 | A4 | 阈值过滤生效：剔除 2 条 `<5` 分钟记录，有效 8 条 | 测试 03、输出 `excluded_sessions=2` | 通过 |
 | A5 | 控制台输出包含有效条数、总分钟数、平均分钟数 | 测试 05 | 通过 |
 
+## 六点五、个人改动与解释（A1 补强）
+
+> 本节明确区分「谁改了什么、为什么这么改、执行流如何、验证结果如何」，对应课程考核 A1「个人改动与解释」。所有改动均可在 Git 历史中逐条核查（提交号见各条末尾）。
+
+### 6.5.1 本人在本实验中的核心改动清单
+
+| 改动项 | 文件 | 内容 | 提交 |
+| --- | --- | --- | --- |
+| ① 固定直接依赖 | `requirements.txt` | 新增 `rich==15.0.0` | `1a36ab0` |
+| ② 固定传递依赖 | `requirements.txt` | 追加 `markdown-it-py==4.4.0`、`mdurl==0.1.2`、`Pygments==2.21.0`（`pip freeze` 实测） | `1a36ab0` |
+| ③ 运行说明 | `README.md` | 新增：环境要求、从干净环境复现的 3 条命令、输入输出契约、5 条最小验收条件 | `1a36ab0` |
+| ④ 最小验收测试 | `tests/test_acceptance.py` | 标准库 `unittest`，5 个用例（A1–A5），独立实现期望值 | `1a36ab0` |
+| ⑤ 修复数据文件 BOM | `peer-handoff/focus_log.csv` | 去除 UTF-8 BOM，消除 `KeyError: 'date'` | `e216559` |
+
+> 说明：`peer-handoff/focus_stats.py` 本身是构造的「同伴交接原件」，其**业务逻辑未改动**（见第二节诚实说明）；上表是我作为接手的工程负责人，为把它变成可交付物而亲手补齐的工程封装，这也是本实验「个人改动」的真实含义。
+
+### 6.5.2 每处改动的「为什么 + 执行流 + 验证结果」
+
+**① ② 固定依赖（为什么）**：同伴脚本只 `from rich.console import Console`，却没有任何依赖声明。在干净环境直接运行会 `ModuleNotFoundError: No module named 'rich'`（`evidence/02-raw-run-crash.log`，退出码 1）。要让任何人「装上就能跑」，必须把依赖显式声明出来。
+
+- **执行流**：在干净 `.venv`（仅 `pip 26.1.2`）中 `pip install rich`，再用 `pip freeze` 拿到完整解析结果，把直接依赖与传递依赖一并固定。
+- **验证结果**：`evidence/03-install-deps.log` 显示 `Successfully installed ... rich-15.0.0`（退出码 0）；`evidence/06-venv-freeze.log` 列出 4 个包版本，与 `requirements.txt` 逐行一致。
+
+**③ 运行说明（为什么）**：脚本读取相对路径的 `focus_log.csv`、写出 `out/summary.json`，但这些路径、运行方式、预期结果没有任何文档。「能跑」的信息只存在于作者脑子里，接手者无从下手。
+
+- **执行流**：按「环境要求 → 3 条复现命令 → 输入输出契约 → 5 条验收条件」结构编写 `README.md`，Windows 与 macOS/Linux 路径写法分别给出。
+- **验证结果**：按 README 的 3 条命令在**重建的全新 `.venv`** 中从零复现，`evidence/04-run-after-fix.log` 输出与 README 承诺的 `out/summary.json` 完全一致。
+
+**④ 最小验收测试（为什么）**：只有「跑通了」没有客观判据，无法回答「什么才算完成」。用 5 条验收条件分别锁住退出码、输出文件、阈值过滤、数值正确性、关键控制台输出。
+
+- **执行流**：用标准库 `unittest`（不引入额外依赖）写 `tests/test_acceptance.py`；关键设计是**不 import 被测脚本的函数**，而是通过子进程跑脚本 + 读输出契约（退出码 / JSON / 控制台信息），并用 `compute_expected_summary` 独立重算期望值，避免「用被测代码验证被测代码」。
+- **验证结果**：`evidence/05-acceptance-tests.log` 显示 `Ran 5 tests ... OK`，5/5 全绿。
+
+**⑤ 修复 BOM（为什么）**：装好 `rich` 后首次试跑并未直接成功，而是 `KeyError: 'date'`。根因是 `focus_log.csv` 被存成带 UTF-8 BOM（首字节 `ef bb bf`），`csv.DictReader` 读到的首列名是 `\ufeffdate` 而非 `date`。
+
+- **执行流**：去掉数据文件 BOM，**不改脚本业务逻辑**。
+- **验证结果**：`git diff` 仅首行变化（见提交 `e216559`）；修复后 `04-run-after-fix.log` 正常输出汇总表与 `out/summary.json`。
+
+### 6.5.3 一句话解释（面向评审）
+
+本人亲手完成了「把单机脚本变成可交付物」的全部工程动作——声明并固定依赖、补齐运行说明、建立 5 条可自动验证的验收条件、并修复了真实遇到的数据编码问题（BOM），每一项都对应一个具体提交、一条真实终端日志，可在全新环境中复现。
+
 ## 七、结论
 
 1. 同伴脚本在未声明依赖的干净环境中**必定崩溃**：`ModuleNotFoundError: No module named 'rich'`，退出码 1。所谓「在我电脑上能跑」依赖的是同伴本机未记录的环境状态，不是可交付的工程事实。
