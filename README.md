@@ -33,6 +33,8 @@
   两分支分别改 `roundToOne` 的「实参类型」与「默认参数」，`git` 文本层无冲突自动合并，但合并后 `TypeError: value.toFixed is not a function` 静默逻辑错误，靠自动化测试 + MR 评审清单拦截并修复。
 - **自选作品：数据清洗工具**：[`project/PRD.md`](project/PRD.md) + [`project/REPORT.md`](project/REPORT.md)
   从四类脚手架选「零第三方依赖」一路，立项一个纯本地数据清洗 CLI（剔空 / 去重 / 类型规范化 / 字段修剪），含三不原则声明、MVP 功能清单、验收契约、最小端到端闭环与 9 条全绿测试。
+- **技术债重构**：[`experiments/week13-refactor/REPORT.md`](experiments/week13-refactor/REPORT.md)
+  重访第 1 周 `focus_stats.py`，识别单文件多职责、重量级 `rich` 依赖、口径分散、无容错等技术债，用「提取函数/模块」重构为 5 个模块，并以同一套验收测试 + `summary.json` 逐字节 diff 证明行为不变。
 
 ## 快速开始（如何复现实验）
 
@@ -87,7 +89,7 @@ npm run regression
 | 第 10 周 | AI 宣称修复与回归测试（A5 补强） | [`experiments/week10-regression`](experiments/week10-regression/REPORT.md) | 已完成 |
 | 第 11 周 | 口头进度 vs 测试通过率 + 原子提交（A6 补强） | [`experiments/week11-milestone`](experiments/week11-milestone/REPORT.md) | 已完成 |
 | 第 12 周 | README 盲测复现与开源许可证排查（A6 补强） | [`experiments/week12-readme-blindtest`](experiments/week12-readme-blindtest/REPORT.md) | 已完成 |
-| 第 13 周 | 技术债重构与 AI 协同效能复盘 | 待建 | 未开始 |
+| 第 13 周 | 技术债重构与 AI 协同效能复盘 | [`experiments/week13-refactor`](experiments/week13-refactor/REPORT.md) | 已完成 |
 | 第 14 周 | 期末综合实操考核（不做） | — | 不适用 |
 | 自选作品 | 数据清洗工具立项（PRD + 端到端闭环 + 测试） | [`project/`](project/REPORT.md) | 已完成 |
 
