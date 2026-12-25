@@ -1,0 +1,6 @@
+# summary.json 对比
+# 重构版: /d/human-ai-programming-micro-experiments/experiments/week13-refactor/work/refactored/focus_stats/out/summary.json
+# 原脚本: /d/human-ai-programming-micro-experiments/experiments/week01-dependency-crash/peer-handoff/out/summary.json
+
+$ diff <原 summary.json> <重构 summary.json>
+  [结论] summary.json 完全一致（输出契约不变）

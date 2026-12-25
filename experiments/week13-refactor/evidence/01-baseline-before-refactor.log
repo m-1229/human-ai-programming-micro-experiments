@@ -1,0 +1,34 @@
+# 第 13 周技术债重构 —— 重构前基线
+# 生成时间: 2026-12-25 21:47:54 +0800
+# 环境: python Python 3.13.14 / rich 15.0.0
+
+=== 基线脚本文件（重构对象 focus_stats.py 行数/结构）===
+$ wc -l peer-handoff/focus_stats.py
+82 peer-handoff/focus_stats.py
+
+=== 基线：原脚本运行输出（依赖 rich）===
+$ .venv/Scripts/python.exe peer-handoff/focus_stats.py
+ 专注时长统计  
+┌──────┬──────┐
+│ 标签 │ 分钟 │
+├──────┼──────┤
+│ 编程 │  200 │
+│ 英语 │   55 │
+│ 阅读 │   10 │
+│ 合计 │  265 │
+└──────┴──────┘
+有效记录 8 条（剔除 <5 分钟的 2 条），总计 265 分钟，平均 33.1 分钟/条。
+已写入 out/summary.json
+
+=== 基线：5 个验收测试 ===
+$ .venv/Scripts/python.exe -m unittest discover -s tests -v
+test_01_script_exits_zero (test_acceptance.AcceptanceTest.test_01_script_exits_zero) ... ok
+test_02_summary_json_written (test_acceptance.AcceptanceTest.test_02_summary_json_written) ... ok
+test_03_threshold_filters_short_sessions (test_acceptance.AcceptanceTest.test_03_threshold_filters_short_sessions) ... ok
+test_04_totals_match_source_csv (test_acceptance.AcceptanceTest.test_04_totals_match_source_csv) ... ok
+test_05_console_output_shows_totals (test_acceptance.AcceptanceTest.test_05_console_output_shows_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.231s
+
+OK
