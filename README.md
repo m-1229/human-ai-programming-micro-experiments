@@ -27,6 +27,8 @@
   用「口头进度 vs 测试通过率 + 原子提交记录」做进度审计，把 14 周课程拆成可验证的微型里程碑（每个里程碑以真实测试输出 + commit 号为验收证据），拒绝「只口头声称已完成」。
 - **README 无损复现盲测与许可证排查（A6）**：[`experiments/week12-readme-blindtest/REPORT.md`](experiments/week12-readme-blindtest/REPORT.md)
   仓库采用 MIT License（[`LICENSE`](LICENSE)），已排查全部第三方依赖许可证兼容性（[`THIRD_PARTY_NOTICES.md`](experiments/week12-readme-blindtest/THIRD_PARTY_NOTICES.md)）；并以「新克隆到干净目录、仅按 README 操作」做无损复现盲测，记录卡点并修复文档（新增「快速开始」章节）。
+- **需求狂欢节裁剪与版本边界锁定**：[`experiments/week08-scope-lock/REPORT.md`](experiments/week08-scope-lock/REPORT.md)
+  收到 3 份炫酷但复杂度爆炸的新增需求（3D 动画图表 / 云端分布式同步 / 实时多人协作），依据三不原则与 5 个评估维度逐项评估，写技术拒绝函并冻结 `v1.0` 功能清单、锁定版本边界（零依赖 / 纯本地 / 单人 / 全量可测）。
 
 ## 快速开始（如何复现实验）
 
@@ -76,7 +78,7 @@ npm run regression
 | 第 5 周 | 字段命名/时间戳不一致与 JSON Schema 契约 | [`experiments/week05-schema-contract`](experiments/week05-schema-contract/REPORT.md) | 已完成 |
 | 第 6 周 | 多 AI 并发污染与串行审查纪律 | [`experiments/week06-ai-concurrent-pollution`](experiments/week06-ai-concurrent-pollution/REPORT.md) | 已完成 |
 | 第 7 周 | 无文档交接 vs AGENTS.md 交接卡（A4 补强） | [`experiments/week07-agents-handover`](experiments/week07-agents-handover/REPORT.md) | 已完成 |
-| 第 8 周 | 新增需求评估与版本边界锁定 | 待建 | 未开始 |
+| 第 8 周 | 需求狂欢节裁剪与版本边界锁定 | [`experiments/week08-scope-lock`](experiments/week08-scope-lock/REPORT.md) | 已完成 |
 | 第 9 周 | 自动合并成功后的竞态冲突与评审拦截 | 待建 | 未开始 |
 | 第 10 周 | AI 宣称修复与回归测试（A5 补强） | [`experiments/week10-regression`](experiments/week10-regression/REPORT.md) | 已完成 |
 | 第 11 周 | 口头进度 vs 测试通过率 + 原子提交（A6 补强） | [`experiments/week11-milestone`](experiments/week11-milestone/REPORT.md) | 已完成 |
