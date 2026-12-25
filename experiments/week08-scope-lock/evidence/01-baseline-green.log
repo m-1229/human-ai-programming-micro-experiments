@@ -1,0 +1,64 @@
+# 01 基线：复制 focus-log-calc 稳定版（v0.x），确认测试全绿
+# 生成时间：2026-12-25 21:26:36 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week08-scope-lock/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name "Scope Maintainer"
+[exit code: 0]
+
+$ git config user.email "scope@example.local"
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+# 基线测试（node --test，零第三方依赖）——真实全绿：
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (1.0752ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5849ms)
+✔ run：写出 summary.json 并返回契约字段 (4.018ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.7384ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1612ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1176ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (1.0559ms)
+✔ summarize：空输入不除零 (0.1676ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.6355
+[exit code: 0]
+
+# 提交基线（作为版本边界锁定的锚点）：
+
+$ git add .
+[exit code: 0]
+
+$ git commit -m "chore: baseline focus-log-calc stable before scope lock"
+[main (root-commit) 79782fa] chore: baseline focus-log-calc stable before scope lock
+ 9 files changed, 179 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 data/focus-log.json
+ create mode 100644 package.json
+ create mode 100644 src/config.js
+ create mode 100644 src/report.js
+ create mode 100644 src/stats.js
+ create mode 100644 tests/report.test.js
+ create mode 100644 tests/stats.test.js
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+79782fa chore: baseline focus-log-calc stable before scope lock
+[exit code: 0]
+

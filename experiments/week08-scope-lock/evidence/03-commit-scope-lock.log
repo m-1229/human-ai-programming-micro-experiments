@@ -1,0 +1,50 @@
+# 03 提交技术拒绝函与冻结清单，锁定版本边界
+# 生成时间：2026-12-25 21:26:38 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 提交 3 份技术拒绝函 + 冻结功能清单（版本边界锁定）：
+
+$ git add REQUESTS.md evaluate.js docs/decisions/
+[exit code: 0]
+
+$ git commit -m "docs(scope): reject 3 festival requests and freeze v1.0 feature list"
+[main 9b6e252] docs(scope): reject 3 festival requests and freeze v1.0 feature list
+ 6 files changed, 175 insertions(+)
+ create mode 100644 REQUESTS.md
+ create mode 100644 docs/decisions/FROZEN-FEATURES-v1.0.md
+ create mode 100644 docs/decisions/R1-3d-animated-chart.md
+ create mode 100644 docs/decisions/R2-cloud-sync.md
+ create mode 100644 docs/decisions/R3-realtime-collab.md
+ create mode 100644 evaluate.js
+[exit code: 0]
+
+$ git log --oneline --decorate
+9b6e252 (HEAD -> main) docs(scope): reject 3 festival requests and freeze v1.0 feature list
+79782fa chore: baseline focus-log-calc stable before scope lock
+[exit code: 0]
+
+# 版本边界锁定后，再次跑基线测试确认工作区干净、测试仍全绿（边界未被破坏）：
+
+$ node --test --test-reporter=spec
+✔ loadEntries：读取 10 条源数据 (0.7941ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5156ms)
+✔ run：写出 summary.json 并返回契约字段 (4.37ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5024ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1336ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1016ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4706ms)
+✔ summarize：空输入不除零 (0.144ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.2788
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+

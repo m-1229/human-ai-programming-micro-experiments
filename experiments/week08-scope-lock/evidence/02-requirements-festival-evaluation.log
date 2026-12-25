@@ -1,0 +1,63 @@
+# 02 需求狂欢节：收到 3 份需求，按预设维度逐项评估
+# 生成时间：2026-12-25 21:26:38 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 把 3 份需求提案复制进演示仓库（requests/），作为评估输入：
+
+$ ls -1 REQUESTS.md evaluate.js
+REQUESTS.md
+evaluate.js
+[exit code: 0]
+
+# 运行评估脚本（真实计算：5 个维度各 0-2 分，满分 10），输出逐项结论：
+
+$ node evaluate.js
+[
+  {
+    "id": "R1",
+    "title": "3D 动画图表（三维立体统计看板）",
+    "deps": 0,
+    "server": 2,
+    "verifiable": 0,
+    "effort": 0,
+    "contract": 1,
+    "total": 3,
+    "zero": "依赖可控性、可验证性、复杂度",
+    "verdict": "拒绝"
+  },
+  {
+    "id": "R2",
+    "title": "云端分布式同步（多设备无缝同步）",
+    "deps": 0,
+    "server": 0,
+    "verifiable": 0,
+    "effort": 0,
+    "contract": 0,
+    "total": 0,
+    "zero": "依赖可控性、本地可完成性、可验证性、复杂度、契约安全",
+    "verdict": "拒绝"
+  },
+  {
+    "id": "R3",
+    "title": "实时多人协作（多人同时编辑）",
+    "deps": 0,
+    "server": 0,
+    "verifiable": 0,
+    "effort": 0,
+    "contract": 0,
+    "total": 0,
+    "zero": "依赖可控性、本地可完成性、可验证性、复杂度、契约安全",
+    "verdict": "拒绝"
+  }
+]
+[exit code: 0]
+
+# 依据评估结果生成 3 份技术拒绝函 + 1 份冻结功能清单（docs/decisions/）：
+
+$ ls -1 docs/decisions/
+FROZEN-FEATURES-v1.0.md
+R1-3d-animated-chart.md
+R2-cloud-sync.md
+R3-realtime-collab.md
+[exit code: 0]
+
