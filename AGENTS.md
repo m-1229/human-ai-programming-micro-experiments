@@ -9,7 +9,7 @@
 - **目的**：用一个个真实可复现的小实验，记录软件工程协作中的困境与纪律：依赖崩溃、覆盖丢失、推送冲突、方案评审、Schema 契约、多 AI 并发污染、交接卡、范围锁定、回归测试、里程碑度量、盲测与许可证、重构复盘。
 - **每个实验的交付物**：可复现脚本 + 真实终端证据（`evidence/`）+ 中文实验记录 `REPORT.md` + 原子提交；脚本重建的临时目录 `work/` 不入库。
 - **远程仓库**：`origin` = `https://github.com/m-1229/human-ai-programming-micro-experiments.git`，主分支 `main`，直接推送 `main`（单人仓库，无 PR 流程）。
-- **当前进度**：`week01`–`week08`（含接手卡与交接验证、需求狂欢节裁剪与版本边界锁定）、`week10`（回归测试套件 + MR 评审记录，A5 补强）、`week11`（可验证微里程碑与进度审计，A6）、`week12`（README 无损复现盲测 + 开源许可证排查，A6）已完成；`cross-validation-specpick`（真实同伴项目评审）已完成；`week09`、`week13` 待做；`week14` 不做。
+- **当前进度**：`week01`–`week09`（含接手卡与交接验证、需求狂欢节裁剪与版本边界锁定、静默冲突与集成陷阱）、`week10`（回归测试套件 + MR 评审记录，A5 补强）、`week11`（可验证微里程碑与进度审计，A6）、`week12`（README 无损复现盲测 + 开源许可证排查，A6）已完成；`cross-validation-specpick`（真实同伴项目评审）已完成；`week13` 待做；`week14` 不做。
 
 ## 2. 协作三不原则（本项目绝不做的三件事）
 
@@ -78,6 +78,7 @@ experiments/
 | `experiments/week06-ai-concurrent-pollution/` | 多 AI 并发污染；`templates/discipline/` 为规范与范围清单、`check-scope.js` |
 | `experiments/week07-agents-handover/` | 本接手卡的交接验证实验（无文档 vs AGENTS.md + README，可一键复现） |
 | `experiments/week08-scope-lock/` | 需求狂欢节裁剪与版本边界锁定（`templates/evaluate.js` 评估 + 技术拒绝函 + `FROZEN-FEATURES-v1.0.md`） |
+| `experiments/week09-merge-race/` | 静默冲突与集成陷阱（`templates/feature-a|b` 改实参类型/默认参数 + `MR-REVIEW.md` 评审拦截） |
 | `experiments/week10-regression/` | 回归测试套件（`npm run regression`）与 MR 评审记录（`templates/review/docs/MR-REVIEW.md`） |
 | `experiments/week11-milestone/` | 可验证微里程碑地图（`MILESTONES.md`）与进度审计（commit 号 + 测试通过率） |
 | `experiments/week12-readme-blindtest/` | README 无损复现盲测（`run_experiment.sh`）与第三方许可证清单（`THIRD_PARTY_NOTICES.md`） |
@@ -100,6 +101,7 @@ experiments/
 | 里程碑审计（第 11 周 / A6） | `bash experiments/week11-milestone/run_experiment.sh`（真实统计提交 + 跑单测/回归/契约测试） |
 | README 盲测复现（第 12 周 / A6） | `bash experiments/week12-readme-blindtest/run_experiment.sh`（新克隆到干净目录，仅按 README 复现） |
 | 需求裁剪与版本边界锁定（第 8 周） | `bash experiments/week08-scope-lock/run_experiment.sh`（真实评估 3 份需求并生成拒绝函 + 冻结清单） |
+| 静默冲突与集成陷阱（第 9 周） | `bash experiments/week09-merge-race/run_experiment.sh`（两分支各自绿 → 无冲突合并 → 合并后 TypeError → 评审修复绿） |
 | 第 5 周契约测试（在实验脚本重建的 `work/demo-repo` 中） | `npm test`；旧结构探针 `npm run contract:probe` |
 | 提交前自检 | `git status --short --branch`、`git log --oneline -5`；比对 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main` |
 | 推送 | `git push origin main` |
