@@ -1,0 +1,72 @@
+# 03 分支 feature/default-param：给 roundToOne 加默认参数 digits，函数体改用 toFixed（改定义侧第 9-11 行）
+# 生成时间：2026-12-25 21:36:10 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+
+$ git switch -c feature/default-param
+Switched to a new branch 'feature/default-param'
+[exit code: 0]
+
+$ git diff -- src/stats.js
+diff --git a/src/stats.js b/src/stats.js
+index 12b6ffd..cd068ad 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -6,8 +6,8 @@ function isValid(entry) {
+   return Number.isFinite(entry.minutes) && entry.minutes >= config.minMinutes;
+ }
+ 
+-function roundToOne(value) {
+-  return Math.round(value * 10) / 10;
++function roundToOne(value, digits = 1) {
++  return Number(value.toFixed(digits));
+ }
+ 
+ function summarize(entries) {
+[exit code: 0]
+
+# 该分支测试（node --test）——真实全绿（toFixed 接收数字实参）：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (3.1307ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1326ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1094ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0926ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.0545ms)
+✔ loadEntries：读取 10 条源数据 (0.9561ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.524ms)
+✔ run：写出 summary.json 并返回契约字段 (4.7054ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5441ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1566ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1139ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4764ms)
+✔ summarize：空输入不除零 (0.1423ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.2168
+[exit code: 0]
+
+$ git add src/stats.js
+[exit code: 0]
+
+$ git commit -m "feat(stats): make roundToOne precision configurable via default param"
+[feature/default-param 6dd4878] feat(stats): make roundToOne precision configurable via default param
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+6dd4878 feat(stats): make roundToOne precision configurable via default param
+[exit code: 0]
+

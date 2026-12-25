@@ -1,0 +1,95 @@
+# 01 基线：focus-log-calc（含回归套件）全绿
+# 生成时间：2026-12-25 21:36:03 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git init -b main
+Initialized empty Git repository in D:/human-ai-programming-micro-experiments/experiments/week09-merge-race/work/demo-repo/.git/
+[exit code: 0]
+
+$ git config user.name "Merge Maintainer"
+[exit code: 0]
+
+$ git config user.email "merge@example.local"
+[exit code: 0]
+
+$ git config core.quotepath false
+[exit code: 0]
+
+$ git config core.autocrlf false
+[exit code: 0]
+
+# 基线全量单测（node --test）——真实全绿：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.2551ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1111ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.0966ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.086ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.0689ms)
+✔ loadEntries：读取 10 条源数据 (0.8081ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.5558ms)
+✔ run：写出 summary.json 并返回契约字段 (3.9341ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5067ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1551ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1223ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.4652ms)
+✔ summarize：空输入不除零 (0.1315ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.0612
+[exit code: 0]
+
+# 基线回归套件（npm run regression）——真实全绿：
+
+$ npm run regression
+
+> focus-log-calc@0.1.0 regression
+> node --test --test-reporter=spec "tests/regression/*.test.js"
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.5565ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.0945ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.0984ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0848ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.1037ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.8982
+[exit code: 0]
+
+# 提交基线：
+
+$ git add .
+[exit code: 0]
+
+$ git commit -m "chore: baseline focus-log-calc with regression suite"
+[main (root-commit) 5739ae7] chore: baseline focus-log-calc with regression suite
+ 9 files changed, 246 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 data/focus-log.json
+ create mode 100644 package.json
+ create mode 100644 src/config.js
+ create mode 100644 src/report.js
+ create mode 100644 src/stats.js
+ create mode 100644 tests/regression/regression.test.js
+ create mode 100644 tests/report.test.js
+ create mode 100644 tests/stats.test.js
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+5739ae7 chore: baseline focus-log-calc with regression suite
+[exit code: 0]
+

@@ -1,0 +1,48 @@
+# 04 合并 feature/arg-type + feature/default-param：git 文本层无冲突自动合并
+# 生成时间：2026-12-25 21:36:12 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch main
+Switched to branch 'main'
+[exit code: 0]
+
+# 合并 feature/arg-type（--no-ff，保留合并提交）：
+
+$ git merge --no-ff feature/arg-type -m "merge: arg-type change (string arg)"
+Merge made by the 'ort' strategy.
+ src/stats.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit code: 0]
+
+# 合并 feature/default-param（--no-ff）——预期文本层无冲突（两分支改不同行）：
+
+$ git merge --no-ff feature/default-param -m "merge: default-param change (toFixed)"
+Auto-merging src/stats.js
+Merge made by the 'ort' strategy.
+ src/stats.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+[exit code: 0]
+
+# 合并后 src/stats.js 现状（定义是 toFixed 版，调用侧是字符串版，语义矛盾）：
+
+$ sed -n '9,12p;25p' src/stats.js
+function roundToOne(value, digits = 1) {
+  return Number(value.toFixed(digits));
+}
+
+    averageMinutes: valid.length === 0 ? 0 : roundToOne(String(totalMinutes / valid.length)),
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+*   81c7e64 (HEAD -> main) merge: default-param change (toFixed)
+|\  
+| * 6dd4878 (feature/default-param) feat(stats): make roundToOne precision configurable via default param
+* |   6b64098 merge: arg-type change (string arg)
+|\ \  
+| |/  
+|/|   
+| * 4623d21 (feature/arg-type) refactor(stats): pass string to roundToOne (arg-type change)
+|/  
+* 5739ae7 chore: baseline focus-log-calc with regression suite
+[exit code: 0]
+

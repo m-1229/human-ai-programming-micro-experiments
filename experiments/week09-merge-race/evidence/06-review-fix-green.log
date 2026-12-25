@@ -1,0 +1,130 @@
+# 06 评审拦截：按 MR 评审清单修复（回退字符串实参 + 保留默认参数），全量测试全绿
+# 生成时间：2026-12-25 21:36:15 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 修复：回退调用侧字符串实参为数字，保留默认参数 digits 与 toFixed（fixed 版），并导出 roundToOne 供精度用例测试：
+
+$ git diff -- src/stats.js tests/stats.test.js
+diff --git a/src/stats.js b/src/stats.js
+index b08ddce..d3b1ac1 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -22,9 +22,9 @@ function summarize(entries) {
+     sessions: valid.length,
+     excludedSessions: entries.length - valid.length,
+     totalMinutes,
+-    averageMinutes: valid.length === 0 ? 0 : roundToOne(String(totalMinutes / valid.length)),
++    averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
+     byTag,
+   };
+ }
+ 
+-module.exports = { isValid, summarize };
++module.exports = { isValid, summarize, roundToOne };
+diff --git a/tests/stats.test.js b/tests/stats.test.js
+index 1f96e80..871b71a 100644
+--- a/tests/stats.test.js
++++ b/tests/stats.test.js
+@@ -4,7 +4,7 @@ const test = require('node:test');
+ const assert = require('node:assert/strict');
+ const fs = require('node:fs');
+ const path = require('node:path');
+-const { isValid, summarize } = require('../src/stats');
++const { isValid, summarize, roundToOne } = require('../src/stats');
+ 
+ const entries = JSON.parse(
+   fs.readFileSync(path.join(__dirname, '..', 'data', 'focus-log.json'), 'utf8'),
+@@ -42,3 +42,9 @@ test('summarize：空输入不除零', () => {
+     byTag: {},
+   });
+ });
++
++test('roundToOne：默认 1 位小数，digits 可配置（digits=2 返回 33.13）', () => {
++  assert.equal(roundToOne(33.125), 33.1);
++  assert.equal(roundToOne(33.125, 2), 33.13);
++  assert.equal(roundToOne(33.125, 0), 33);
++});
+[exit code: 0]
+
+# 修复后全量单测——真实全绿（含新增 roundToOne 精度用例 3 条）：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.2487ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.0932ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.0974ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0913ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.5018ms)
+✔ loadEntries：读取 10 条源数据 (0.8753ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4798ms)
+✔ run：写出 summary.json 并返回契约字段 (3.6599ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5803ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1607ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.0743ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5547ms)
+✔ summarize：空输入不除零 (0.1003ms)
+✔ roundToOne：默认 1 位小数，digits 可配置（digits=2 返回 33.13） (0.0709ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.2318
+[exit code: 0]
+
+# 修复后回归套件——真实全绿：
+
+$ npm run regression
+
+> focus-log-calc@0.1.0 regression
+> node --test --test-reporter=spec "tests/regression/*.test.js"
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.1455ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1966ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.2131ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.14ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.2263ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.046
+[exit code: 0]
+
+# 把 MR 评审清单入库（docs/MR-REVIEW.md）并提交：
+
+$ git add src/stats.js tests/stats.test.js docs/MR-REVIEW.md
+[exit code: 0]
+
+$ git commit -m "fix(stats): restore numeric arg, keep default-param, add precision tests"
+[main 9d4c14a] fix(stats): restore numeric arg, keep default-param, add precision tests
+ 3 files changed, 60 insertions(+), 3 deletions(-)
+ create mode 100644 docs/MR-REVIEW.md
+[exit code: 0]
+
+$ git log --oneline --graph --decorate --all
+* 9d4c14a (HEAD -> main) fix(stats): restore numeric arg, keep default-param, add precision tests
+*   81c7e64 merge: default-param change (toFixed)
+|\  
+| * 6dd4878 (feature/default-param) feat(stats): make roundToOne precision configurable via default param
+* |   6b64098 merge: arg-type change (string arg)
+|\ \  
+| |/  
+|/|   
+| * 4623d21 (feature/arg-type) refactor(stats): pass string to roundToOne (arg-type change)
+|/  
+* 5739ae7 chore: baseline focus-log-calc with regression suite
+[exit code: 0]
+
+$ git status --short --branch
+## main
+[exit code: 0]
+

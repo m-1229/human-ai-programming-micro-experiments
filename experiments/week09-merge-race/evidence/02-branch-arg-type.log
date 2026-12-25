@@ -1,0 +1,66 @@
+# 02 分支 feature/arg-type：把 roundToOne 实参类型从数字改为字符串（只改调用侧第 25 行）
+# 生成时间：2026-12-25 21:36:07 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+$ git switch -c feature/arg-type
+Switched to a new branch 'feature/arg-type'
+[exit code: 0]
+
+$ git diff -- src/stats.js
+diff --git a/src/stats.js b/src/stats.js
+index 12b6ffd..fd7c33e 100644
+--- a/src/stats.js
++++ b/src/stats.js
+@@ -22,7 +22,7 @@ function summarize(entries) {
+     sessions: valid.length,
+     excludedSessions: entries.length - valid.length,
+     totalMinutes,
+-    averageMinutes: valid.length === 0 ? 0 : roundToOne(totalMinutes / valid.length),
++    averageMinutes: valid.length === 0 ? 0 : roundToOne(String(totalMinutes / valid.length)),
+     byTag,
+   };
+ }
+[exit code: 0]
+
+# 该分支测试（node --test）——真实全绿（roundToOne 基线定义用 * 隐式转换，字符串仍算对）：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.2758ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.1023ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1018ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0985ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.371ms)
+✔ loadEntries：读取 10 条源数据 (0.8213ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4926ms)
+✔ run：写出 summary.json 并返回契约字段 (4.8682ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.6182ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1554ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1191ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5011ms)
+✔ summarize：空输入不除零 (0.1491ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.7419
+[exit code: 0]
+
+$ git add src/stats.js
+[exit code: 0]
+
+$ git commit -m "refactor(stats): pass string to roundToOne (arg-type change)"
+[feature/arg-type 4623d21] refactor(stats): pass string to roundToOne (arg-type change)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit code: 0]
+
+$ git log -1 --format="%h %s"
+4623d21 refactor(stats): pass string to roundToOne (arg-type change)
+[exit code: 0]
+

@@ -1,0 +1,228 @@
+# 05 合并后自动化测试：触发静默逻辑错误（TypeError: value.toFixed is not a function）
+# 生成时间：2026-12-25 21:36:13 +0800
+# 环境：MINGW64_NT-10.0-26200 3.6.9-b4195d69.x86_64 x86_64；Node v22.23.4；git version 2.55.0.windows.3
+
+# 合并后全量单测——真实失败（roundToOne 收到字符串，toFixed 不存在）：
+
+$ npm test
+
+> focus-log-calc@0.1.0 test
+> node --test --test-reporter=spec
+
+✖ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (0.8831ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.5035ms)
+✖ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1229ms)
+✖ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0914ms)
+✖ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (1.8447ms)
+✔ loadEntries：读取 10 条源数据 (0.8207ms)
+✖ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4324ms)
+✖ run：写出 summary.json 并返回契约字段 (1.9134ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.4993ms)
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1674ms)
+✖ summarize：总分钟数 265，平均 33.1 (0.0747ms)
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0864ms)
+✔ summarize：空输入不除零 (0.4759ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 4
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.2726
+
+✖ failing tests:
+
+test at tests\regression\regression.test.js:18:1
+✖ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (0.8831ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:19:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+
+test at tests\regression\regression.test.js:39:1
+✖ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1229ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:47:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\regression\regression.test.js:54:1
+✖ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0914ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:64:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\regression\regression.test.js:71:1
+✖ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (1.8447ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at run (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\report.js:20:19)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:74:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\report.test.js:15:1
+✖ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4324ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\report.test.js:16:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at tests\report.test.js:22:1
+✖ run：写出 summary.json 并返回契约字段 (1.9134ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at run (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\report.js:20:19)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\report.test.js:24:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:19:1
+✖ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1674ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\stats.test.js:20:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at tests\stats.test.js:25:1
+✖ summarize：总分钟数 265，平均 33.1 (0.0747ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\stats.test.js:26:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\stats.test.js:31:1
+✖ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.0864ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\stats.test.js:32:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+[exit code: 1]
+
+# 合并后回归套件——真实失败：
+
+$ npm run regression
+
+> focus-log-calc@0.1.0 regression
+> node --test --test-reporter=spec "tests/regression/*.test.js"
+
+✖ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (0.9263ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.5284ms)
+✖ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1227ms)
+✖ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0965ms)
+✖ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (1.5269ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.4394
+
+✖ failing tests:
+
+test at tests\regression\regression.test.js:18:1
+✖ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (0.9263ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:19:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+
+test at tests\regression\regression.test.js:39:1
+✖ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.1227ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:47:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\regression\regression.test.js:54:1
+✖ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0965ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:64:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at tests\regression\regression.test.js:71:1
+✖ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (1.5269ms)
+  TypeError: value.toFixed is not a function
+      at roundToOne (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:10:23)
+      at summarize (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\stats.js:25:46)
+      at run (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\src\report.js:20:19)
+      at TestContext.<anonymous> (D:\human-ai-programming-micro-experiments\experiments\week09-merge-race\work\demo-repo\tests\regression\regression.test.js:74:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+[exit code: 1]
+
