@@ -31,6 +31,8 @@
   收到 3 份炫酷但复杂度爆炸的新增需求（3D 动画图表 / 云端分布式同步 / 实时多人协作），依据三不原则与 5 个评估维度逐项评估，写技术拒绝函并冻结 `v1.0` 功能清单、锁定版本边界（零依赖 / 纯本地 / 单人 / 全量可测）。
 - **静默冲突与集成陷阱**：[`experiments/week09-merge-race/REPORT.md`](experiments/week09-merge-race/REPORT.md)
   两分支分别改 `roundToOne` 的「实参类型」与「默认参数」，`git` 文本层无冲突自动合并，但合并后 `TypeError: value.toFixed is not a function` 静默逻辑错误，靠自动化测试 + MR 评审清单拦截并修复。
+- **自选作品：数据清洗工具**：[`project/PRD.md`](project/PRD.md) + [`project/REPORT.md`](project/REPORT.md)
+  从四类脚手架选「零第三方依赖」一路，立项一个纯本地数据清洗 CLI（剔空 / 去重 / 类型规范化 / 字段修剪），含三不原则声明、MVP 功能清单、验收契约、最小端到端闭环与 9 条全绿测试。
 
 ## 快速开始（如何复现实验）
 
@@ -87,6 +89,7 @@ npm run regression
 | 第 12 周 | README 盲测复现与开源许可证排查（A6 补强） | [`experiments/week12-readme-blindtest`](experiments/week12-readme-blindtest/REPORT.md) | 已完成 |
 | 第 13 周 | 技术债重构与 AI 协同效能复盘 | 待建 | 未开始 |
 | 第 14 周 | 期末综合实操考核（不做） | — | 不适用 |
+| 自选作品 | 数据清洗工具立项（PRD + 端到端闭环 + 测试） | [`project/`](project/REPORT.md) | 已完成 |
 
 ## 目录约定
 

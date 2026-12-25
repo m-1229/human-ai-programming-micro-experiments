@@ -9,7 +9,7 @@
 - **目的**：用一个个真实可复现的小实验，记录软件工程协作中的困境与纪律：依赖崩溃、覆盖丢失、推送冲突、方案评审、Schema 契约、多 AI 并发污染、交接卡、范围锁定、回归测试、里程碑度量、盲测与许可证、重构复盘。
 - **每个实验的交付物**：可复现脚本 + 真实终端证据（`evidence/`）+ 中文实验记录 `REPORT.md` + 原子提交；脚本重建的临时目录 `work/` 不入库。
 - **远程仓库**：`origin` = `https://github.com/m-1229/human-ai-programming-micro-experiments.git`，主分支 `main`，直接推送 `main`（单人仓库，无 PR 流程）。
-- **当前进度**：`week01`–`week09`（含接手卡与交接验证、需求狂欢节裁剪与版本边界锁定、静默冲突与集成陷阱）、`week10`（回归测试套件 + MR 评审记录，A5 补强）、`week11`（可验证微里程碑与进度审计，A6）、`week12`（README 无损复现盲测 + 开源许可证排查，A6）已完成；`cross-validation-specpick`（真实同伴项目评审）已完成；`week13` 待做；`week14` 不做。
+- **当前进度**：`week01`–`week09`（含接手卡与交接验证、需求狂欢节裁剪与版本边界锁定、静默冲突与集成陷阱）、`week10`（回归测试套件 + MR 评审记录，A5 补强）、`week11`（可验证微里程碑与进度审计，A6）、`week12`（README 无损复现盲测 + 开源许可证排查，A6）已完成；`cross-validation-specpick`（真实同伴项目评审）已完成；**自选作品立项**（`project/` 数据清洗工具，PRD + 端到端闭环 + 9 测试全绿）已完成；`week13` 待做；`week14` 不做。
 
 ## 2. 协作三不原则（本项目绝不做的三件事）
 
@@ -83,6 +83,7 @@ experiments/
 | `experiments/week11-milestone/` | 可验证微里程碑地图（`MILESTONES.md`）与进度审计（commit 号 + 测试通过率） |
 | `experiments/week12-readme-blindtest/` | README 无损复现盲测（`run_experiment.sh`）与第三方许可证清单（`THIRD_PARTY_NOTICES.md`） |
 | `experiments/cross-validation-specpick/` | 同伴项目 SpecPick 评审记录（评审清单、作者回应栏留空待同学填写） |
+| `project/` | 自选作品：数据清洗工具（`PRD.md` 立项 + `src/` 闭环 + `tests/clean.test.js` 9 条用例；零第三方依赖） |
 | `LICENSE` / `README.md` | MIT 许可证 / 项目总览（含「快速开始」最小复现路径） |
 | 各 `experiments/weekNN-*/run_experiment.sh` | 一键复现脚本；只重写本目录 `work/` 与 `evidence/`，不改课程仓库本身 |
 | 各 `experiments/weekNN-*/evidence/` | 真实终端日志与留档；被 `REPORT.md` 引用，不随意删除或改写 |
@@ -102,6 +103,7 @@ experiments/
 | README 盲测复现（第 12 周 / A6） | `bash experiments/week12-readme-blindtest/run_experiment.sh`（新克隆到干净目录，仅按 README 复现） |
 | 需求裁剪与版本边界锁定（第 8 周） | `bash experiments/week08-scope-lock/run_experiment.sh`（真实评估 3 份需求并生成拒绝函 + 冻结清单） |
 | 静默冲突与集成陷阱（第 9 周） | `bash experiments/week09-merge-race/run_experiment.sh`（两分支各自绿 → 无冲突合并 → 合并后 TypeError → 评审修复绿） |
+| 自选作品数据清洗工具 | `cd project && npm test`（9 条全绿）；端到端 `node src/report.js data/raw-sample.csv` |
 | 第 5 周契约测试（在实验脚本重建的 `work/demo-repo` 中） | `npm test`；旧结构探针 `npm run contract:probe` |
 | 提交前自检 | `git status --short --branch`、`git log --oneline -5`；比对 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/main` |
 | 推送 | `git push origin main` |
