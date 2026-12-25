@@ -37,6 +37,8 @@
   重访第 1 周 `focus_stats.py`，识别单文件多职责、重量级 `rich` 依赖、口径分散、无容错等技术债，用「提取函数/模块」重构为 5 个模块，并以同一套验收测试 + `summary.json` 逐字节 diff 证明行为不变。
 - **AI 协同工程复盘（A7）**：[`docs/A7-retrospective.md`](docs/A7-retrospective.md)
   对第 1–13 周 + 自选作品做工程复盘：过程事实客观可查（35 个提交 + 41 条全绿测试）、人机分工证据充分（引用提交历史）、反思与改进明确（小步持续 / 一键全量测试 / 决策靠可验证依据）。
+- **终期工程封包（A8）**：[`docs/A8-final-package.md`](docs/A8-final-package.md)
+  仓库整洁检查 + 完整测试一条命令可运行（`bash scripts/test-all.sh`，46 条全绿）+ 关键决策说明汇总。
 
 ## 快速开始（如何复现实验）
 
@@ -71,6 +73,12 @@ node --test --test-reporter=spec
 ```bash
 cd experiments/week10-regression/templates/baseline
 npm run regression
+```
+
+**5. 一条命令跑全量测试**（终期封包 A8）
+
+```bash
+bash scripts/test-all.sh
 ```
 
 > 更完整的运行/测试指令、接口约定与禁止事项见 [`AGENTS.md`](AGENTS.md)（新会话接手卡）。

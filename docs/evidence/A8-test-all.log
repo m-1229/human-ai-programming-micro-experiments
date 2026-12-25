@@ -1,0 +1,114 @@
+# A8 终期封包 —— 全量测试聚合输出
+# 生成时间: 2026-12-25 21:57:04 +0800
+# 命令: bash scripts/test-all.sh
+# 环境: node v22.23.4 / python Python 3.13.14
+
+
+[1;36m==== 1/5 focus-log-calc 单测（week02 基线） ====[0m
+✔ loadEntries：读取 10 条源数据 (0.9079ms)
+✔ renderSummary：输出包含有效条数、总分钟数、平均值 (0.4599ms)
+✔ run：写出 summary.json 并返回契约字段 (4.8003ms)
+✔ isValid：分钟数 >= 5 为有效记录（边界 5 计入） (0.5789ms)
+✔ summarize：阈值过滤后得到 8 条有效记录、剔除 2 条 (0.1622ms)
+✔ summarize：总分钟数 265，平均 33.1 (0.1121ms)
+✔ summarize：按标签汇总 编程 200 / 英语 55 / 阅读 10 (0.5763ms)
+✔ summarize：空输入不除零 (0.1519ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.3028
+
+[1;36m==== 2/5 回归套件（week10） ====[0m
+
+> focus-log-calc@0.1.0 regression
+> node --test --test-reporter=spec "tests/regression/*.test.js"
+
+✔ 回归-正常：完整数据集的汇总字段与标签分布符合契约 (1.1934ms)
+✔ 回归-空值：空输入不除零且返回全零契约对象 (0.0933ms)
+✔ 回归-非法边界：缺 tag 归入默认标签、minutes 边界 5 计入 (0.0917ms)
+✔ 回归-非法边界：NaN/字符串/负数 minutes 均视为无效记录 (0.0837ms)
+✔ 回归-非法边界：run() 写出合法 JSON，摘要包含平均字段 (4.0729ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.1474
+
+[1;36m==== 3/5 数据清洗工具（project） ====[0m
+
+> data-scrubber@0.1.0 test
+> node --test --test-reporter=spec
+
+✔ isEmpty 覆盖四类空值 (0.5983ms)
+✔ clean 剔除全空行 (0.2545ms)
+✔ clean 按整行去重保留首次出现 (0.1464ms)
+✔ clean 数字规范化并修剪字符串 (0.1154ms)
+✔ clean 空输入返回空结果且不抛异常 (0.487ms)
+✔ assertCleanResult 校验计数守恒 (0.3416ms)
+✔ parseCsv 处理 BOM、引号内逗号与 CRLF (0.2422ms)
+✔ toCsv 序列化可还原字段 (0.2756ms)
+✔ 端到端：脏 CSV 清洗后计数正确 (0.7052ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.0405
+
+[1;36m==== 4/5 week01 Python 验收测试 ====[0m
+test_01_script_exits_zero (test_acceptance.AcceptanceTest.test_01_script_exits_zero) ... ok
+test_02_summary_json_written (test_acceptance.AcceptanceTest.test_02_summary_json_written) ... ok
+test_03_threshold_filters_short_sessions (test_acceptance.AcceptanceTest.test_03_threshold_filters_short_sessions) ... ok
+test_04_totals_match_source_csv (test_acceptance.AcceptanceTest.test_04_totals_match_source_csv) ... ok
+test_05_console_output_shows_totals (test_acceptance.AcceptanceTest.test_05_console_output_shows_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.225s
+
+OK
+
+[1;36m==== 5/5 契约测试（week05） ====[0m
+
+> focus-log-calc@0.5.0 test
+> node --test --test-reporter=spec
+
+✔ aggregator：userKeyOf 去掉 u_ 前缀 (0.5008ms)
+✔ aggregator：dayOf 取 UTC 时间戳的日期部分 (0.1102ms)
+✔ aggregator：同一用户同一天合并为一个桶 (1.2152ms)
+✔ aggregator：结果按 user_id、day_utc 升序 (0.111ms)
+✔ collector：单条 ping 转为契约事件（user_id / occurred_at） (3.2223ms)
+✔ collector：本地时间带 +08:00 偏移时折算为 UTC (0.156ms)
+✔ collector：批量收集保持顺序 (0.1913ms)
+✔ collector：未知活动类型抛出 RangeError (0.2779ms)
+✔ collector：无法解析的时间戳抛出 RangeError (0.0853ms)
+✔ 契约：schema 为 draft 2020-12 且禁止未声明字段 (1.2367ms)
+✔ 契约：采集端对样例数据的全部输出都通过 schema 校验 (2.4611ms)
+✔ 契约：旧的 camelCase 字段（userId / occurredAt）被拒绝 (0.264ms)
+✔ 契约：Unix 秒数字时间戳被拒绝 (0.1344ms)
+✔ 契约：带 +08:00 偏移的本地时间戳被拒绝（必须是 UTC Z） (0.1085ms)
+✔ 契约：多余字段被拒绝 (0.0933ms)
+✔ 契约：合法事件通过校验且原样返回 (0.0644ms)
+✔ 契约：统计端收到旧结构时抛 ContractViolationError，而不是 TypeError (0.4488ms)
+✔ 联调：采集端输出直接交给统计端，完整跑通并得到预期汇总 (3.2489ms)
+✔ 联调：按 UTC 日切分——本地 12-21 00:30+08:00 归入 UTC 12-20 (0.2689ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.035
+
+[1;36m==== 完成 ====[0m
+全部测试集通过。
+[退出码: 0]
